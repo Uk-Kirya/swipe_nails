@@ -24,9 +24,9 @@ class ProfileAdmin(admin.ModelAdmin):
         'name',
     ]
 
-    readonly_fields = [
-        'user'
-    ]
+    # readonly_fields = [
+    #     'user'
+    # ]
 
     def get_image(self, obj):
         if obj.photo:
