@@ -6,18 +6,18 @@
 </head>
 <body>
     <h1>Ваш заказ оформлен</h1>
-    <p>Спасибо за ваш заказ! Ниже приведены детали заказа:</p>
+    <p>Спасибо за ваш заказ! Ниже приведены детали вашего заказа:</p>
 
     <h2>Информация о заказе</h2>
     <ul>
-        <li><strong>№ Заказа:</strong> {{ order_id }}</li>
-        <li><strong>Имя:</strong> {{ name }}</li>
-        <li><strong>Телефон:</strong> {{ phone }}</li>
-        <li><strong>Email:</strong> {{ email }}</li>
-        <li><strong>Способ доставки:</strong> {{ delivery }}</li>
-        <li><strong>Адрес доставки:</strong> {{ address }}</li>
-        <li><strong>Способ оплаты:</strong> {{ payment }}</li>
-        <li><strong>Сумма заказа:</strong> {{ total_price }} ₸</li>
+        <li><strong>№ Заказа:</strong> {{ order_data.order_id }}</li>
+        <li><strong>Имя:</strong> {{ order_data.name }}</li>
+        <li><strong>Телефон:</strong> {{ order_data.phone }}</li>
+        <li><strong>Email:</strong> {{ order_data.email }}</li>
+        <li><strong>Способ доставки:</strong> {{ order_data.delivery }}</li>
+        <li><strong>Адрес доставки:</strong> {{ order_data.address }}</li>
+        <li><strong>Способ оплаты:</strong> {{ order_data.payment }}</li>
+        <li><strong>Сумма заказа:</strong> {{ order_data.total_price }} ₸</li>
     </ul>
 
     <h2>Товары в заказе</h2>
