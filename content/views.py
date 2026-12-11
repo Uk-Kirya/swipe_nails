@@ -1,9 +1,10 @@
+from django.db.models.functions import Lower
 from django.http import HttpRequest, JsonResponse
 from django.db.models import Q, Prefetch
 from django.shortcuts import render, get_object_or_404
 from django.views import View
 
-from catalog.models import Category, Product
+from catalog.models import Category, Product, Video
 from content.models import Page, Contact, Vacancy, Review, Benefit, AboutHome, Slider
 from faq.models import CategoryFaq, QuestionFaq
 from instructions.models import InstructionCard, QuestionInstruction, ExpertAdvice
@@ -16,7 +17,10 @@ class HomePage(View):
             "about": AboutHome.objects.first(),
             "categories": Category.objects.all().order_by("order"),
             "slider": Slider.objects.all().order_by("order"),
-            "products": Product.objects.all(),
+            "popular": Product.objects.filter(popular=True).all(),
+            "new": Product.objects.filter(new=True).all(),
+            "combo": Product.objects.filter(type='combo').all(),
+            "videos": Video.objects.all(),
         }
         return render(request, 'home.html', context=context)
 
@@ -62,25 +66,42 @@ class ArticlePage(View):
 
 class SearchView(View):
     def get(self, request, **kwargs):
-        query = request.GET.get('query', '')
+        query = request.GET.get('query', '').strip()
 
-        SEARCH_FIELDS = [
-            'title',
-            'text_1',
-            'text_2',
-            'text_3',
-            'text_4',
-            'text_5'
-        ]
+        products = Product.objects.none()
 
-        q = Q()
-        for field in SEARCH_FIELDS:
-            q |= Q(**{f'{field}__icontains': query})
+        if query:
+            SEARCH_FIELDS = [
+                'title',
+                'text_1',
+                'text_2',
+                'text_3',
+                'text_4',
+                'text_5',
+            ]
 
-        products = Product.objects.filter(q, in_stock=True).order_by('order')
+            q = Q()
+
+            for field in SEARCH_FIELDS:
+                q |= Q(**{f'{field}__icontains': query})
+
+            products = (
+                Product.objects
+                .annotate(
+                    search_title=Lower('title'),
+                    search_text_1=Lower('text_1'),
+                    search_text_2=Lower('text_2'),
+                    search_text_3=Lower('text_3'),
+                    search_text_4=Lower('text_4'),
+                    search_text_5=Lower('text_5'),
+                )
+                .filter(q, in_stock=True)
+                .order_by('order')
+                .distinct()
+            )
 
         context = {
-            'query': query.strip(),
+            'query': query,
             'products': products,
         }
 

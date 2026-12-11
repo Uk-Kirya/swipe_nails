@@ -205,6 +205,9 @@ EMAIL_HOST_USER = 'no-reply@losplatform.ru'
 EMAIL_HOST_PASSWORD = '35XcbbEsayE5'
 DEFAULT_FROM_EMAIL = 'no-reply@losplatform.ru'
 
+# Сюда будут приходить все уведомления с сайта
+ADMIN_EMAIL = 'udarnik.kirill@mail.ru'
+
 
 # Кэш на 15 минут по умолчанию
 CACHE_MIDDLEWARE_SECONDS = 900

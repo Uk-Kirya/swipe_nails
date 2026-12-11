@@ -5,12 +5,12 @@ from shop.models import OrderItem, Order, Document
 
 class OrderItem(admin.TabularInline):
     model = OrderItem
-    extra = 2
+    extra = 1
 
 
 class DocumentItem(admin.TabularInline):
     model = Document
-    extra = 2
+    extra = 1
 
 
 @admin.register(Order)

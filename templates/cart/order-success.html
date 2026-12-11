@@ -1,0 +1,74 @@
+{% extends 'includes/base.html' %}
+
+{% load static %}
+{% load custom_filters %}
+
+{% block title %}
+    Заказ успешно оформлен — Swipe Nails
+{% endblock %}
+
+{% block content %}
+    <main>
+        <div class="container inner__header">
+            <div class="row">
+                <div class="col">
+                    <ul data-aos="fade-in" data-aos-delay="">
+                        <li><a href="{% url 'content:home' %}">Главная</a></li>
+                        <li>/</li>
+                        <li><a href="{% url 'shop:cart' %}">Корзина</a></li>
+                        <li>/</li>
+                        <li>Заказ успешно оформлен</li>
+                    </ul>
+                    <h1 data-aos="fade-in" data-aos-delay="300">Заказ успешно оформлен</h1>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row justify-content-center" data-aos="fade-in" data-aos-delay="600">
+                <div class="col-12">
+                    <div class="order__details">
+                        <div>
+                            <span>№ Заказа</span>
+                            <h3>{{ order_data.order_id }}</h3>
+                        </div>
+                        <div>
+                            <div>
+                                <span>Имя</span>
+                                <b>{{ order_data.name }}</b>
+                            </div>
+                            <div>
+                                <span>Телефон</span>
+                                <a href="tel:{{ order_data.phone }}">{{ order_data.phone }}</a>
+                            </div>
+                        </div>
+                        <div>
+                            <div>
+                                <span>Почта</span>
+                                <a href="mailto:{{ order_data.email }}">{{ order_data.email }}</a>
+                            </div>
+                            <div>
+                                <span>Способ доставки</span>
+                                <b>{{ order_data.delivery }}</b>
+                            </div>
+                        </div>
+                        <div>
+                            <div>
+                                <span>Способ оплаты</span>
+                                <b>{{ order_data.payment }}</b>
+                            </div>
+                            <div>
+                                <span>Сумма заказа</span>
+                                <b>{{ order_data.total_price }} ₸</b>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="order__details__next">
+                        <a href="{% url 'content:page' 'katalog' %}">Продолжить покупки</a>
+                        <a href="{% url 'content:home' %}">На главную страницу</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+{% endblock %}

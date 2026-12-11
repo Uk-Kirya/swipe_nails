@@ -58,18 +58,15 @@
                 {% endfor %}
             </div>
         </div>
-        
-        <!--
-        <div class="container mt-5 pt-4">
-            <div class="row">
-                <div class="col-12 text-center mb-4" data-aos="zoom-in">
-                    <h2>Популярные</h2>
-                </div>
-                <div class="col-12" data-aos="fade-up">
-                    <div class="owl-carousel owl-theme carousel__1">
-
-                        {% for product in products %}
-                            {% if product.popular %}
+        {% if popular %}
+            <div class="container mt-5 pt-4">
+                <div class="row">
+                    <div class="col-12 text-center mb-4" data-aos="zoom-in">
+                        <h2>Популярные</h2>
+                    </div>
+                    <div class="col-12" data-aos="fade-up">
+                        <div class="owl-carousel owl-theme carousel__1">
+                            {% for product in popular %}
                                 <div class="item product">
                                     <div class="product__card">
                                         <div class="ratio ratio-3x4">
@@ -104,14 +101,31 @@
                                     </div>
                                     {% if product.in_stock %}
                                         {% if product.price %}
-                                            <form>
-                                                <button class="to__cart">
-                                                    В корзину
-                                                    <picture>
-                                                        <img src="{% static 'img/cart_white.svg' %}" alt="">
-                                                    </picture>
-                                                </button>
-                                            </form>
+                                            {% if product.pk not in cart %}
+                                                <form action="{% url 'shop:add_cart' %}" method="post" id="product.pk">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" value="{{ request.path }}" name="next_url">
+                                                    <input type="hidden" value="{{ product.pk }}" name="product_id">
+                                                    <button class="to__cart">
+                                                        В корзину
+                                                        <picture>
+                                                            <img src="{% static 'img/cart_white.svg' %}" alt="">
+                                                        </picture>
+                                                    </button>
+                                                </form>
+                                            {% else %}
+                                                <form action="{% url 'shop:remove_cart' %}" method="post">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" value="{{ request.path }}" name="next_url">
+                                                    <input type="hidden" value="{{ product.pk }}" name="product_id">
+                                                    <button class="to__cart" style="background: var(--gray_2); color: var(--black) !important;">
+                                                        Удалить из корзины
+                                                        <picture>
+                                                            <img src="{% static 'img/delete.svg' %}" alt="">
+                                                        </picture>
+                                                    </button>
+                                                </form>
+                                            {% endif %}
                                         {% endif %}
                                     {% else %}
                                         <button class="to__cart to__cart__none">
@@ -119,24 +133,23 @@
                                         </button>
                                     {% endif %}
                                 </div>
-                            {% endif %}
-                        {% endfor %}
-
+                            {% endfor %}
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
+        {% endif %}
 
-        <div class="container mt-5 pt-4">
-            <div class="row">
-                <div class="col-12 text-center mb-4" data-aos="zoom-in">
-                    <h2>Новинки</h2>
-                </div>
-                <div class="col-12" data-aos="fade-up">
-                    <div class="owl-carousel owl-theme carousel__1">
+        {% if new %}
+            <div class="container mt-5 pt-4">
+                <div class="row">
+                    <div class="col-12 text-center mb-4" data-aos="zoom-in">
+                        <h2>Новинки</h2>
+                    </div>
+                    <div class="col-12" data-aos="fade-up">
+                        <div class="owl-carousel owl-theme carousel__1">
 
-                        {% for product in products %}
-                            {% if product.new %}
+                            {% for product in new %}
                                 <div class="item product">
                                     <div class="product__card">
                                         <div class="ratio ratio-3x4">
@@ -171,14 +184,31 @@
                                     </div>
                                     {% if product.in_stock %}
                                         {% if product.price %}
-                                            <form>
-                                                <button class="to__cart">
-                                                    В корзину
-                                                    <picture>
-                                                        <img src="{% static 'img/cart_white.svg' %}" alt="">
-                                                    </picture>
-                                                </button>
-                                            </form>
+                                            {% if product.pk not in cart %}
+                                                <form action="{% url 'shop:add_cart' %}" method="post">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" value="{{ request.path }}" name="next_url">
+                                                    <input type="hidden" value="{{ product.pk }}" name="product_id">
+                                                    <button class="to__cart">
+                                                        В корзину
+                                                        <picture>
+                                                            <img src="{% static 'img/cart_white.svg' %}" alt="">
+                                                        </picture>
+                                                    </button>
+                                                </form>
+                                            {% else %}
+                                                <form action="{% url 'shop:remove_cart' %}" method="post">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" value="{{ request.path }}" name="next_url">
+                                                    <input type="hidden" value="{{ product.pk }}" name="product_id">
+                                                    <button class="to__cart" style="background: var(--gray_2); color: var(--black) !important;">
+                                                        Удалить из корзины
+                                                        <picture>
+                                                            <img src="{% static 'img/delete.svg' %}" alt="">
+                                                        </picture>
+                                                    </button>
+                                                </form>
+                                            {% endif %}
                                         {% endif %}
                                     {% else %}
                                         <button class="to__cart to__cart__none">
@@ -186,63 +216,95 @@
                                         </button>
                                     {% endif %}
                                 </div>
-                            {% endif %}
-                        {% endfor %}
+                            {% endfor %}
 
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
+        {% endif %}
 
-        <div class="container mt-5 pt-4 video__block">
-            <div class="row">
-                <div class="col-12" data-aos="fade-up">
-                    <div class="owl-carousel owl-theme carousel__2">
+        {% if videos %}
+            <div class="container mt-5 pt-4 video__block">
+                <div class="row">
+                    <div class="col-12" data-aos="fade-up">
+                        <div class="owl-carousel owl-theme carousel__2">
+                            {% for video in videos %}
+                                <div class="item product">
+                                    <div class="product__card">
+                                        <div class="ratio ratio-3x4 video__review">
+                                            <div>
+                                                <video
+                                                    class="video__player"
+                                                    autoplay
+                                                    muted
+                                                    loop
+                                                    playsinline
+                                                    preload="metadata"
+                                                >
+                                                    <source src="{{ video.video.url }}" type="video/mp4">
+                                                </video>
 
-                        <div class="item product">
-                            <div class="product__card">
-                                <div class="ratio ratio-3x4 video__review">
-                                    <div>
-                                        Загрузка видео ...
-                                    </div>
-                                </div>
-                                <div class="video__product">
-                                    <div class="ratio ratio-3x4">
-                                        <div>
-                                            <a href="#">
-                                                <picture>
-                                                    <img src="{% static 'img/product_1.webp' %}" alt="">
-                                                </picture>
-                                                <picture>
-                                                    <img src="{% static 'img/product_2.webp' %}" alt="">
-                                                </picture>
-                                            </a>
+                                                <button
+                                                    class="video__mute"
+                                                    type="button"
+                                                    onclick="toggleVideoSound(this);"
+                                                    aria-label="Включить звук"
+                                                >
+                                                    <svg xmlns="http://www.w3.org/2000/svg"
+                                                         width="24" height="24"
+                                                         fill="currentColor"
+                                                         class="bi bi-volume-mute"
+                                                         viewBox="0 0 16 16">
+                                                        <path d="M6.717 3.55A.5.5 0 0 1 7 4v8a.5.5 0 0 1-.812.39L3.825 10.5H1.5A.5.5 0 0 1 1 10V6a.5.5 0 0 1 .5-.5h2.325l2.363-1.89a.5.5 0 0 1 .529-.06M6 5.04 4.312 6.39A.5.5 0 0 1 4 6.5H2v3h2a.5.5 0 0 1 .312.11L6 10.96zm7.854.606a.5.5 0 0 1 0 .708L12.207 8l1.647 1.646a.5.5 0 0 1-.708.708L11.5 8.707l-1.646 1.647a.5.5 0 0 1-.708-.708L10.793 8 9.146 6.354a.5.5 0 1 1 .708-.708L11.5 7.293l1.646-1.647a.5.5 0 0 1 .708 0"/>
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="video__product">
+                                            <div class="ratio ratio-3x4">
+                                                <div>
+                                                    <a href="{{ video.product.get_absolute_url }}">
+                                                        {% if video.product.cover_1 %}
+                                                            <picture>
+                                                                <img src="{{ video.product.cover_1.url }}" alt="">
+                                                            </picture>
+                                                        {% endif %}
+                                                        {% if video.product.cover_2 %}
+                                                            <picture>
+                                                                <img src="{{ video.product.cover_2.url }}" alt="">
+                                                            </picture>
+                                                        {% endif %}
+                                                    </a>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <a href="{{ video.product.get_absolute_url }}">
+                                                    <h3>{{ video.product }}</h3>
+                                                </a>
+                                                <p>{{ video.product.category }}</p>
+                                                <p>{{ video.product.price | price }} ₸</p>
+                                            </div>
                                         </div>
                                     </div>
-                                    <div>
-                                        <a href="#"><h3>Peach Please</h3></a>
-                                        <p>ALMOND</p>
-                                        <p>5 389 ₸</p>
-                                    </div>
                                 </div>
-                            </div>
+                            {% endfor %}
                         </div>
-
                     </div>
                 </div>
             </div>
-        </div>
+        {% endif %}
 
-        <div class="container mt-5 pt-4">
-            <div class="row">
-                <div class="col-12 text-center mb-4" data-aos="zoom-in">
-                    <h2>Комбо-наборы</h2>
-                </div>
-                <div class="col-12" data-aos="fade-up">
-                    <div class="owl-carousel owl-theme carousel__1">
+        {% if combo %}
+            <div class="container mt-5 pt-4">
+                <div class="row">
+                    <div class="col-12 text-center mb-4" data-aos="zoom-in">
+                        <h2>Комбо-наборы</h2>
+                    </div>
+                    <div class="col-12" data-aos="fade-up">
+                        <div class="owl-carousel owl-theme carousel__1">
 
-                        {% for product in products %}
-                            {% if product.type == 'combo' %}
+                            {% for product in combo %}
                                 <div class="item product">
                                     <div class="product__card">
                                         <div class="ratio ratio-3x4">
@@ -278,23 +340,42 @@
                                     </div>
                                     <form>
                                         {% if product.price %}
-                                            <button class="to__cart">
-                                                В корзину
-                                                <picture>
-                                                    <img src="{% static 'img/cart_white.svg' %}" alt="">
-                                                </picture>
-                                            </button>
+                                            {% if product.pk not in cart %}
+                                                <form action="{% url 'shop:add_cart' %}" method="post" id="product.pk">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" value="{{ request.path }}" name="next_url">
+                                                    <input type="hidden" value="{{ product.pk }}" name="product_id">
+                                                    <button class="to__cart">
+                                                        В корзину
+                                                        <picture>
+                                                            <img src="{% static 'img/cart_white.svg' %}" alt="">
+                                                        </picture>
+                                                    </button>
+                                                </form>
+                                            {% else %}
+                                                <form action="{% url 'shop:remove_cart' %}" method="post">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" value="{{ request.path }}" name="next_url">
+                                                    <input type="hidden" value="{{ product.pk }}" name="product_id">
+                                                    <button class="to__cart" style="background: var(--gray_2); color: var(--black) !important;">
+                                                        Удалить из корзины
+                                                        <picture>
+                                                            <img src="{% static 'img/delete.svg' %}" alt="">
+                                                        </picture>
+                                                    </button>
+                                                </form>
+                                            {% endif %}
                                         {% endif %}
                                     </form>
                                 </div>
-                            {% endif %}
-                        {% endfor %}
+                            {% endfor %}
 
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
-        -->
+        {% endif %}
+
         <div class="container mt-5 pt-4 about__block">
             <div class="row align-items-center">
                 <div class="col-lg-5 order-2 order-lg-1 mt-4 mt-lg-0">

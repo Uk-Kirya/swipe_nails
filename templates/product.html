@@ -55,22 +55,45 @@
                             <p data-aos="fade-in" data-aos-delay="">{{ product.category }}</p>
                             <p data-aos="fade-in" data-aos-delay="200">{{ product.price | price }} ₸</p>
                         </div>
-                        <form action="#" method="post" data-aos="fade-in" data-aos-delay="400">
-                            {% if product.price %}
-                                <button class="to__cart justify-content-center gap-3">
-                                    В корзину
-                                    <picture>
-                                        <img src="{% static 'img/cart_white.svg' %}" alt="">
-                                    </picture>
-                                </button>
-                                <ul>
-                                    <li><picture><img src="{% static 'img/visa.svg' %}" alt=""></picture></li>
-                                    <li><picture><img src="{% static 'img/mastercard.svg' %}" alt=""></picture></li>
-                                    <li><picture><img src="{% static 'img/gPay.svg' %}" alt=""></picture></li>
-                                    <li><picture><img src="{% static 'img/aPay.svg' %}" alt=""></picture></li>
-                                </ul>
+                        {% if product.price %}
+                            {% if product.pk not in cart %}
+                                <form action="{% url 'shop:add_cart' %}" method="post">
+                                    {% csrf_token %}
+                                    <input type="hidden" value="{{ request.path }}" name="next_url">
+                                    <input type="hidden" value="{{ product.pk }}" name="product_id">
+                                    <button class="to__cart justify-content-center gap-3">
+                                        В корзину
+                                        <picture>
+                                            <img src="{% static 'img/cart_white.svg' %}" alt="">
+                                        </picture>
+                                    </button>
+                                    <ul>
+                                        <li><picture><img src="{% static 'img/visa.svg' %}" alt=""></picture></li>
+                                        <li><picture><img src="{% static 'img/mastercard.svg' %}" alt=""></picture></li>
+                                        <li><picture><img src="{% static 'img/gPay.svg' %}" alt=""></picture></li>
+                                        <li><picture><img src="{% static 'img/aPay.svg' %}" alt=""></picture></li>
+                                    </ul>
+                                </form>
+                            {% else %}
+                                <form action="{% url 'shop:remove_cart' %}" method="post">
+                                    {% csrf_token %}
+                                    <input type="hidden" value="{{ request.path }}" name="next_url">
+                                    <input type="hidden" value="{{ product.pk }}" name="product_id">
+                                    <button class="to__cart justify-content-center gap-3" style="background: var(--gray_2); color: var(--black) !important;">
+                                        Удалить из корзины
+                                        <picture>
+                                            <img src="{% static 'img/delete.svg' %}" alt="">
+                                        </picture>
+                                    </button>
+                                    <ul>
+                                        <li><picture><img src="{% static 'img/visa.svg' %}" alt=""></picture></li>
+                                        <li><picture><img src="{% static 'img/mastercard.svg' %}" alt=""></picture></li>
+                                        <li><picture><img src="{% static 'img/gPay.svg' %}" alt=""></picture></li>
+                                        <li><picture><img src="{% static 'img/aPay.svg' %}" alt=""></picture></li>
+                                    </ul>
+                                </form>
                             {% endif %}
-                        </form>
+                        {% endif %}
                         <div class="product__full__description w-100" data-aos="fade-in" data-aos-delay="600">
                             {{ product.text_1 | safe }}
 
@@ -253,14 +276,31 @@
                                     </div>
                                     {% if item.in_stock %}
                                         {% if item.price %}
-                                            <form>
-                                                <button class="to__cart">
-                                                    В корзину
-                                                    <picture>
-                                                        <img src="{% static 'img/cart_white.svg' %}" alt="">
-                                                    </picture>
-                                                </button>
-                                            </form>
+                                            {% if item.pk not in cart %}
+                                                <form action="{% url 'shop:add_cart' %}" method="post">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" value="{{ request.path }}" name="next_url">
+                                                    <input type="hidden" value="{{ item.pk }}" name="product_id">
+                                                    <button class="to__cart">
+                                                        В корзину
+                                                        <picture>
+                                                            <img src="{% static 'img/cart_white.svg' %}" alt="">
+                                                        </picture>
+                                                    </button>
+                                                </form>
+                                            {% else %}
+                                                <form action="{% url 'shop:remove_cart' %}" method="post">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" value="{{ request.path }}" name="next_url">
+                                                    <input type="hidden" value="{{ item.pk }}" name="product_id">
+                                                    <button class="to__cart" style="background: var(--gray_2); color: var(--black) !important;">
+                                                        Удалить из корзины
+                                                        <picture>
+                                                            <img src="{% static 'img/delete.svg' %}" alt="">
+                                                        </picture>
+                                                    </button>
+                                                </form>
+                                            {% endif %}
                                         {% endif %}
                                     {% else %}
                                         <button class="to__cart to__cart__none">

@@ -1,0 +1,195 @@
+{% extends 'includes/base.html' %}
+
+{% load static %}
+{% load custom_filters %}
+
+{% block title %}
+    Корзина — Swipe Nails
+{% endblock %}
+
+{% block content %}
+    <main>
+        <div class="container inner__header">
+            <div class="row">
+                <div class="col">
+                    <ul data-aos="fade-in" data-aos-delay="">
+                        <li><a href="{% url 'content:home' %}">Главная</a></li>
+                        <li>/</li>
+                        <li>Корзина</li>
+                    </ul>
+                    <h1 data-aos="fade-in" data-aos-delay="300">Корзина</h1>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row justify-content-center" data-aos="fade-in" data-aos-delay="600">
+                <div class="col-lg-8">
+                    {% if products %}
+                        {% for product in products %}
+                            <div class="product__in__cart">
+                                <div>
+                                    <a href="{{ product.get_absolute_url }}">
+                                        <div class="ratio ratio-1x1">
+                                            <div>
+                                                <picture>
+                                                    <img src="{{ product.image.url }}" alt="{{ product }}" title="{{ product }}">
+                                                </picture>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                                <div>
+                                    <div class="cp__1">
+                                        <div>
+                                            <a href="{{ product.get_absolute_url }}">{{ product.title_h1 }}</a>
+                                        </div>
+                                        <div class="product__count">
+                                            <div>
+                                                <form action="{% url 'shop:count_cart' %}" method="post">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="product_id" value="{{ product.id }}">
+                                                    <input type="hidden" name="next_url" value="{{ request.path }}">
+                                                    <button type="submit" class="product__count__minus">
+                                                        <picture>
+                                                            <img src="{% static 'img/minus.svg' %}" alt="">
+                                                        </picture>
+                                                    </button>
+                                                </form>
+                                                <span>{{ product.quantity }}</span>
+                                                <form action="{% url 'shop:add_cart' %}" method="post">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="product_id" value="{{ product.id }}">
+                                                    <input type="hidden" name="next_url" value="{{ request.path }}">
+                                                    <button type="submit" class="product__count__plus">
+                                                        <picture>
+                                                            <img src="{% static 'img/plus.svg' %}" alt="">
+                                                        </picture>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <b>{{ product.price | price }} ₸</b>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <form action="{% url 'shop:remove_cart' %}" method="post">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="product_id" value="{{ product.id }}">
+                                            <input type="hidden" name="next_url" value="{{ request.path }}">
+                                            <button type="submit" class="remove_from_cart">
+                                                <picture>
+                                                    <img src="{% static 'img/delete.svg' %}" alt="">
+                                                </picture>
+                                                Удалить
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-center">Ваша корзина пуста</p>
+                    {% endif %}
+                </div>
+                {% if products %}
+                    <div class="col-lg-3 offset-lg-1 mt-5 mt-lg-0">
+                        <div class="itogo__block">
+                            <div>
+                                <div>
+                                    К оплате
+                                </div>
+                                <div>
+                                    {{ total_price }} ₸
+                                </div>
+                            </div>
+                            <div>
+                                <div>
+                                    Количество товаров
+                                </div>
+                                <div>
+                                    {{ cart_count }}
+                                </div>
+                            </div>
+                        </div>
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'shop:make_order' %}" class="make__order">Оформить заказ</a>
+                        {% else %}
+                            <div class="auth__text">
+                                Для оформление заказа, необходимо
+                                <button data-bs-target="#auth__modal" data-bs-toggle="modal">Авторизоваться</button>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+
+    <div class="modal fade" id="auth__modal">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5">Авторизация</h1>
+                    <button class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form action="{% url 'account:login' %}" method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        <input type="hidden" name="next_url" value="{{ request.path }}">
+                        <div class="form-floating mb-3">
+                            <input
+                                    type="email"
+                                    name="email"
+                                    class="form-control"
+                                    id="emailInput"
+                                    placeholder="Ваш E-mail"
+                                    required
+                            >
+                            <label for="emailInput">Ваш E-mail</label>
+                        </div>
+                        <div class="form-floating mb-3">
+                            <input
+                                    type="password"
+                                    name="password"
+                                    class="form-control"
+                                    id="passwordInput"
+                                    placeholder="Ваш пароль"
+                                    required
+                            >
+                            <label for="passwordInput">Ваш пароль</label>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <button type="submit" class="button">Войти</button>
+                        </div>
+                        <div class="w-100 p-4 text-center flex-wrap d-flex align-items-center gap-4 justify-content-lg-between justify-content-center">
+                            <a href="{% url 'account:password_reset' %}" class="link">Забыл пароль</a>
+                            <a href="{% url 'account:register' %}" class="link">Зарегистрироваться</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if messages %}
+        <div class="message__alert">
+            <div>
+                <picture>
+                    <img src="{% static 'img/close.svg' %}" alt="">
+                </picture>
+                <h4>Ошибка авторизации</h4>
+                {% for message in messages %}
+                    <p>{{ message }}</p>
+                {% endfor %}
+            </div>
+        </div>
+        <script>
+            document.querySelector('.message__alert picture img').addEventListener('click', function() {
+                document.querySelector('.message__alert').style.display = 'none';
+            });
+        </script>
+    {% endif %}
+
+{% endblock %}

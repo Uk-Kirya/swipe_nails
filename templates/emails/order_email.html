@@ -17,7 +17,7 @@
         <li><strong>Способ доставки:</strong> {{ order_data.delivery }}</li>
         <li><strong>Адрес доставки:</strong> {{ order_data.address }}</li>
         <li><strong>Способ оплаты:</strong> {{ order_data.payment }}</li>
-        <li><strong>Сумма заказа:</strong> {{ order_data.total_price }} ₽</li>
+        <li><strong>Сумма заказа:</strong> {{ order_data.total_price }} ₸</li>
     </ul>
 
     <h2>Товары в заказе</h2>
@@ -28,7 +28,7 @@
                 <br>
                 Количество: {{ product.quantity }}
                 <br>
-                Цена: {{ product.price }} ₽
+                Цена: {{ product.price }} ₸
             </li>
         {% endfor %}
     </ul>

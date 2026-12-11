@@ -57,7 +57,8 @@ class Document(models.Model):
 
     order = models.ForeignKey(Order, related_name='documents', on_delete=models.CASCADE, verbose_name='Заказ')
     title = models.CharField(max_length=500, blank=False, verbose_name='Название файла')
-    file = models.FileField(upload_to=path_to_documents__root, blank=False, verbose_name='Файл')
+    link = models.CharField(max_length=500, blank=True, verbose_name='Ссылка на документ')
+    file = models.FileField(upload_to=path_to_documents__root, blank=True, verbose_name='Файл')
     created_at = models.DateTimeField(auto_now_add=True, verbose_name='Дата публикации')
 
     def __str__(self):

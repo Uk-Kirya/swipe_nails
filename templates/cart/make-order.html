@@ -1,0 +1,117 @@
+{% extends 'includes/base.html' %}
+
+{% load static %}
+{% load custom_filters %}
+
+{% block title %}
+    Оформление заказа — Swipe Nails
+{% endblock %}
+
+{% block content %}
+    <main>
+        <div class="container inner__header">
+            <div class="row">
+                <div class="col">
+                    <ul data-aos="fade-in" data-aos-delay="">
+                        <li><a href="{% url 'content:home' %}">Главная</a></li>
+                        <li>/</li>
+                        <li><a href="{% url 'shop:cart' %}">Корзина</a></li>
+                        <li>/</li>
+                        <li>Оформление заказа</li>
+                    </ul>
+                    <h1 data-aos="fade-in" data-aos-delay="300">Оформление заказа</h1>
+                </div>
+            </div>
+        </div>
+        <form action="{% url 'shop:order' %}" method="post" class="needs-validation" novalidate>
+            {% csrf_token %}
+            <div class="container">
+                <div class="row justify-content-center" data-aos="fade-in" data-aos-delay="600">
+                    <div class="col-lg-9">
+                        <div class="m__1">
+                            <div>
+                                <i>1</i>
+                            </div>
+                            <div>
+                                <b>Личные данные</b>
+                                <div>
+                                    <input type="text" name="name" class="form-control w-100" placeholder="Ваше имя" value="{{ user.profile.name }}" required>
+                                </div>
+                                <div>
+                                    <input type="text" name="phone" class="phone__mask form-control w-100" placeholder="Ваш телефон" value="{{ user.profile.phone }}" required>
+                                    <input type="email" name="email" class="form-control w-100" placeholder="Ваш E-mail" value="{{ user.email }}" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="m__1">
+                            <div>
+                                <i>2</i>
+                            </div>
+                            <div>
+                                <b>Куда доставить</b>
+                                <div>
+                                    <input type="hidden" name="delivery" value="Доставка">
+                                    <input type="text" name="address" class="form-control w-50" placeholder="{{ user.profile.location }}" value="{{ user.profile.location }}">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="m__1">
+                            <div>
+                                <i>3</i>
+                            </div>
+                            <div>
+                                <b>Оплата</b>
+                                <div>
+                                    <select name="payment" class="w-50">
+                                        <option value="Оплата наличными" selected>Оплата наличными</option>
+                                        <option value="Оплата картой">Оплата картой</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 mt-5 mt-lg-0">
+                        <div class="itogo__block">
+                            <div>
+                                <div>
+                                    К оплате
+                                </div>
+                                <div>
+                                    {{ total_price }} ₽
+                                </div>
+                            </div>
+                            <div>
+                                <div class="order__list__header">
+                                    Товары в заказе
+                                </div>
+                            </div>
+                            <div class="products_in_order">
+                                {% for product in products %}
+                                    <div>
+                                        <a href="{{ product.get_absolute_url }}">
+                                            <div>
+                                                <picture>
+                                                    <img src="{{ product.image.url }}" alt="{{ product }}" title="{{ product }}">
+                                                </picture>
+                                            </div>
+                                            <div>
+                                                {{ product.title }}
+                                            </div>
+                                        </a>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="mb-3 agreed__checkbox mt-3 cart__agreed">
+                            <input type="checkbox" class="form-control" id="agreed__checkbox__5" checked required>
+                            <label for="agreed__checkbox__5">
+                                Я согласен на <a href="{% url 'content:page' slug='policy' %}">обработку персональных данных</a>
+                            </label>
+                        </div>
+                        <button type="submit" class="make__order">Оформить заказ</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </main>
+{% endblock %}

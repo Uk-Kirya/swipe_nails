@@ -8,15 +8,23 @@ from content.models import Page, SocialNetwork, PaymentMethods, Vacancy, Contact
 from catalog.models import Category, Style, Color, Product, AccessoriesCategory, Video
 from faq.models import CategoryFaq, QuestionFaq
 from instructions.models import InstructionCard, QuestionInstruction, ExpertAdvice
+from shop.models import Order
 
 
 def context_all(request: HttpRequest) -> dict[str, Any]:
+
+    cart = request.session.get('cart', {})
+    cart_list = [int(item) for item in cart]
+    cart = {int(product_id): quantity for product_id, quantity in cart.items()}
+    total_cart_items = sum(cart.values())
 
     context = {
         'pages': Page.objects.all().order_by('order'),
         'socials': SocialNetwork.objects.all(),
         'payment_methods': PaymentMethods.objects.all(),
         "agreed_to_policy": request.session.get('agreed_to_policy', False),
+        'cart_count': total_cart_items,
+        'cart': cart_list,
     }
 
     return context
@@ -46,6 +54,7 @@ def admin_stats(request):
             'instructioncards_count': InstructionCard.objects.count(),
             'questioninstructions_count': QuestionInstruction.objects.count(),
             'expertadvices_count': ExpertAdvice.objects.count(),
-            'profiles__count': Profile.objects.count(),
+            'profiles_count': Profile.objects.count(),
+            'orders_count': Order.objects.count(),
         }
     return {}

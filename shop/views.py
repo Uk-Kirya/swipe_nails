@@ -1,5 +1,7 @@
+from smtplib import SMTPRecipientsRefused
+
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.core.mail import EmailMultiAlternatives
+from django.core.mail import EmailMultiAlternatives, send_mail
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render, redirect
 from django.template.loader import render_to_string
@@ -29,7 +31,6 @@ class CartView(View):
         context = {
             'products': products,
             'total_price': total_price,
-            'categories': Category.objects.filter(is_active=True),
         }
 
         return render(request, 'cart/cart.html', context=context)
@@ -181,7 +182,24 @@ class OrderView(View):
 
         msg = EmailMultiAlternatives(subject, text_content, from_email, [to_email])
         msg.attach_alternative(html_content, "text/html")
-        msg.send()
+
+        try:
+            msg.send()
+        except:
+            pass
+
+        html_message = render_to_string('emails/new_order_to_admin.html', context=order_data)
+        plain_message = strip_tags(html_message)
+        try:
+            send_mail(
+                'Новый заказ с сайта',
+                plain_message,
+                settings.EMAIL_HOST_USER,
+                [settings.ADMIN_EMAIL],
+                html_message=html_message,
+            )
+        except:
+            pass
 
         return redirect('shop:order_success')
 
@@ -195,7 +213,6 @@ class OrderSuccessView(View):
 
         context = {
             'order_data': order_data,
-            'categories': Category.objects.filter(is_active=True),
         }
 
         return render(request, 'cart/order-success.html', context=context)

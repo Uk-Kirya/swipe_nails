@@ -41,14 +41,31 @@
 
             {% if product.in_stock %}
                 {% if product.price %}
-                    <form>
-                        <button class="to__cart">
-                            В корзину
-                            <picture>
-                                <img src="{% static 'img/cart_white.svg' %}" alt="">
-                            </picture>
-                        </button>
-                    </form>
+                    {% if product.pk not in cart %}
+                        <form action="{% url 'shop:add_cart' %}" method="post">
+                            {% csrf_token %}
+                            <input type="hidden" value="{{ request.path }}" name="next_url">
+                            <input type="hidden" value="{{ product.pk }}" name="product_id">
+                            <button class="to__cart">
+                                В корзину
+                                <picture>
+                                    <img src="{% static 'img/cart_white.svg' %}" alt="">
+                                </picture>
+                            </button>
+                        </form>
+                    {% else %}
+                        <form action="{% url 'shop:remove_cart' %}" method="post">
+                            {% csrf_token %}
+                            <input type="hidden" value="{{ request.path }}" name="next_url">
+                            <input type="hidden" value="{{ product.pk }}" name="product_id">
+                            <button class="to__cart" style="background: var(--gray_2); color: var(--black) !important;">
+                                Удалить из корзины
+                                <picture>
+                                    <img src="{% static 'img/delete.svg' %}" alt="">
+                                </picture>
+                            </button>
+                        </form>
+                    {% endif %}
                 {% endif %}
             {% else %}
                 <button class="to__cart to__cart__none">

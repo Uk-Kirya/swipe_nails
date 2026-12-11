@@ -82,6 +82,7 @@ class ProductAdmin(admin.ModelAdmin):
         'get_cover_1',
         'get_cover_2',
         'category',
+        'type',
         'style',
         'color',
         'acessories',
@@ -91,11 +92,12 @@ class ProductAdmin(admin.ModelAdmin):
         'order'
     )
     list_display_links = ('title', 'get_cover_1', 'get_cover_2')
-    list_editable = ('price', 'category', 'style', 'color', 'acessories', 'in_stock', 'popular', 'new', 'order')
+    list_editable = ('price', 'category', 'type', 'style', 'color', 'acessories', 'in_stock', 'popular', 'new', 'order')
     prepopulated_fields = {"slug": ("title",)}
     search_fields = ('title', 'text_1', 'text_2', 'text_3', 'text_4', 'text_5')
     list_filter = ('category', 'style', 'color', 'acessories', 'in_stock', 'new')
     ordering = ('order',)
+    list_per_page = 10
 
     fieldsets = (
         (
