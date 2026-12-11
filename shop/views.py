@@ -188,7 +188,12 @@ class OrderView(View):
         except:
             pass
 
-        html_message = render_to_string('emails/new_order_to_admin.html', context=order_data)
+        context = {
+            **order_data,
+            'products': products,
+        }
+
+        html_message = render_to_string('emails/new_order_to_admin.html', context=context)
         plain_message = strip_tags(html_message)
         try:
             send_mail(
