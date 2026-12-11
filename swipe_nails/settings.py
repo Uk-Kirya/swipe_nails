@@ -40,51 +40,39 @@ CSRF_TRUSTED_ORIGINS = [
     'https://swipe-nails.com',
 ]
 
+LOGS_DIR = BASE_DIR / 'logs'
+LOGS_DIR.mkdir(parents=True, exist_ok=True)
+LOGFILE_NAME = LOGS_DIR / 'mysite.log'
+LOGFILE_SIZE = 1 * 1024 * 1024
+LOGFILE_COUNT = 3
+
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
-    'handlers': {
-        'debug': {
-            'level': 'DEBUG',
-            'class': 'logging.FileHandler',
-            'filename': BASE_DIR / 'debug.log',
-            'formatter': 'verbose',
-        },
-        'errors': {
-            'level': 'ERROR',
-            'class': 'logging.FileHandler',
-            'filename': BASE_DIR / 'errors.log',
-            'formatter': 'verbose',
-        },
-        'console': {
-            'class': 'logging.StreamHandler',
-            'formatter': 'simple',
-        },
-    },
     'formatters': {
         'verbose': {
-            'format': '{asctime} {levelname} {module} {message}',
-            'style': '{',
-        },
-        'simple': {
-            'format': '{levelname} {message}',
-            'style': '{',
+            'format': '[%(levelname)s] %(asctime)s %(name)s: %(message)s',
         },
     },
-    'loggers': {
-        'django': {
-            'handlers': ['debug'],
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+            'formatter': 'verbose',
+        },
+        'logfile': {
             'level': 'DEBUG',
-            'propagate': False,
-        },
-        'django.request': {
-            'handlers': ['errors'],
-            'level': 'WARNING',
-            'propagate': True,
-        },
+            'class': 'logging.handlers.RotatingFileHandler',
+            'filename': LOGFILE_NAME,
+            'maxBytes': LOGFILE_SIZE,
+            'backupCount': LOGFILE_COUNT,
+            'formatter': 'verbose',
+        }
     },
+    'root': {
+        'handlers': ['console', 'logfile'],
+        'level': 'DEBUG',
+    }
 }
-
 
 # Application definition
 
@@ -97,7 +85,9 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
+    'account',
     'content',
+    'shop',
     'faq',
     'catalog',
     'instructions',
@@ -114,7 +104,7 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'swipe_nails.middlewares.CustomErrorMiddleware.CustomErrorMiddleware',
-    # 'swipe_nails.middlewares.CustomSessionMiddleware.SessionExpiredMiddleware',
+    'swipe_nails.middlewares.CustomSessionMiddleware.SessionExpiredMiddleware',
 ]
 
 ROOT_URLCONF = 'swipe_nails.urls'
@@ -204,16 +194,16 @@ CKEDITOR_CONFIGS = {
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# EMAIL_BACKEND = 'django.core.mail.backends.filebased.EmailBackend'
+#EMAIL_BACKEND = 'django.core.mail.backends.filebased.EmailBackend'
 EMAIL_FILE_PATH = os.path.join(BASE_DIR, 'sent_emails')
 
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = 'smtp.mail.ru'
+EMAIL_HOST = 'connect.smtp.bz'
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-EMAIL_HOST_USER = 'no-reply@steppeintel.kz'
-EMAIL_HOST_PASSWORD = 'IxqnWLuwMEALUwXo6Ufp'
-DEFAULT_FROM_EMAIL = 'no-reply@steppeintel.kz'
+EMAIL_HOST_USER = 'no-reply@losplatform.ru'
+EMAIL_HOST_PASSWORD = '35XcbbEsayE5'
+DEFAULT_FROM_EMAIL = 'no-reply@losplatform.ru'
 
 
 # Кэш на 15 минут по умолчанию
@@ -223,8 +213,8 @@ CACHE_MIDDLEWARE_SECONDS = 900
 SESSION_COOKIE_AGE = 1209600  # 2 недели в секундах
 SESSION_SAVE_EVERY_REQUEST = True  # Обновлять при каждом запросе
 
-LOGIN_URL = reverse_lazy('content:page', kwargs={'slug': 'login'})
-LOGIN_REDIRECT_URL = reverse_lazy('content:page', kwargs={'slug': 'account'})
-LOGOUT_REDIRECT_URL = reverse_lazy('content:home')
+LOGIN_REDIRECT_URL = 'account:login'
+LOGIN_URL = 'account:login'
+LOGOUT_URL = 'account:login'
 
 PASSWORD_RESET_TIMEOUT = 3600

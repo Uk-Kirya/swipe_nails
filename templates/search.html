@@ -1,0 +1,117 @@
+{% extends 'includes/base.html' %}
+
+{% load static %}
+{% load custom_filters %}
+
+{% block title %}
+    Результаты поиска — Swipe Nails
+{% endblock %}
+
+{% block content %}
+    <main>
+        <div class="container inner__header">
+            <div class="row">
+                <div class="col">
+                    <ul data-aos="fade-in" data-aos-delay="">
+                        <li><a href="{% url 'content:home' %}">Главная</a></li>
+                        <li>/</li>
+                        <li>Результаты поиска</li>
+                    </ul>
+                    <h1 data-aos="fade-in" data-aos-delay="300">Результаты поиска</h1>
+                </div>
+            </div>
+        </div>
+
+        <div class="container mb-5">
+            <div class="row" data-aos="fade-in" data-aos-delay="600">
+                {% if query %}
+                    <div class="col-12">
+                        <p class="text-center">Результат поиска по запросу <b>«{{ query }}»</b>
+                            {% if not products %}
+                                не дал результатов
+                            {% endif %}
+                        </p>
+                        {% if not products %}
+                            <div class="row">
+                                <div class="col-12 col-lg-6 offset-lg-3 text-center">
+                                    <p>Попробуйте найти по другому ключевому запросу</p>
+                                    <form action="{% url 'content:search' %}" method="get" class="needs-validation search__result__form" novalidate>
+                                        <input type="text" name="query" placeholder="Введите слово" class="form-control p-2 mb-3" required>
+                                        <button type="submit" class="p-2 w-25">Искать</button>
+                                    </form>
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="row">
+                                {% for product in products %}
+                                    <div class="col-6 col-md-3 col-lg-4 mt-5" data-aos="fade-in" data-aos-delay="">
+                                        <div class="product">
+                                            <div class="product__card">
+                                                <div class="ratio ratio-3x4">
+                                                    <div>
+                                                        <a href="{% url 'catalog:product' slug=product.slug %}">
+                                                            <div class="tags">
+                                                                {% if product.in_stock %}
+                                                                    {% if product.popular %}
+                                                                        <span class="hit">Хит продаж</span>
+                                                                    {% endif %}
+                                                                    {% if product.new %}
+                                                                        <span class="new">Новинка</span>
+                                                                    {% endif %}
+                                                                {% else %}
+                                                                    <span class="none">Нет в наличии</span>
+                                                                {% endif %}
+                                                            </div>
+                                                            <picture>
+                                                                <img src="{{ product.cover_1.url }}" alt="">
+                                                            </picture>
+                                                            <picture>
+                                                                <img src="{{ product.cover_2.url }}" alt="">
+                                                            </picture>
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                                <div class="product__card__text">
+                                                    <a href="{% url 'catalog:product' slug=product.slug %}">
+                                                        <h3>{{ product.title }}</h3>
+                                                    </a>
+                                                    <p>{{ product.category | upper }}</p>
+                                                    <p>{{ product.price | price }} ₸</p>
+                                                </div>
+                                            </div>
+                                            {% if product.in_stock %}
+                                                {% if product.price %}
+                                                    <form>
+                                                        <button class="to__cart">
+                                                            В корзину
+                                                            <picture>
+                                                                <img src="{% static 'img/cart_white.svg' %}" alt="">
+                                                            </picture>
+                                                        </button>
+                                                    </form>
+                                                {% endif %}
+                                            {% else %}
+                                                <button class="to__cart to__cart__none">
+                                                    Сообщить о поступлении
+                                                </button>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <div class="col-12 col-lg-6 offset-lg-3 text-center">
+                        <p>Для поиска необходимо ввести поисковой запрос</p>
+                        <form action="{% url 'content:search' %}" method="get" class="needs-validation search__result__form" novalidate>
+                            <input type="text" name="query" placeholder="Введите слово" class="form-control p-2 mb-3" required>
+                            <button type="submit" class="p-2 w-25">Искать</button>
+                        </form>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+    </main>
+{% endblock %}

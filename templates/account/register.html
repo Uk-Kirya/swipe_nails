@@ -1,0 +1,84 @@
+{% extends 'includes/base.html' %}
+
+{% load static %}
+
+{% block title %}
+    Регистрация — Swipe Nails
+{% endblock %}
+
+{% block content %}
+    <main>
+        <div class="container inner__header">
+            <div class="row">
+                <div class="col">
+                    <ul data-aos="fade-in" data-aos-delay="">
+                        <li><a href="{% url 'content:home' %}">Главная</a></li>
+                        <li>/</li>
+                        <li>Регистрация</li>
+                    </ul>
+                    <h1 data-aos="fade-in" data-aos-delay="300">Регистрация</h1>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row justify-content-center" data-aos="fade-in" data-aos-delay="600">
+                <div class="col-11 col-md-6 col-lg-4">
+                    <form method="post" class="needs-validation mt-3" novalidate>
+                        {% csrf_token %}
+                        <div class="form-floating mb-3">
+                            <input
+                                    type="email"
+                                    name="email"
+                                    class="form-control"
+                                    id="emailInput"
+                                    placeholder="Ваш E-mail"
+                                    autocomplete="new-email"
+                                    required
+                            >
+                            <label for="emailInput">Ваш E-mail</label>
+                        </div>
+                        <div class="form-floating mb-3">
+                            <input
+                                    type="password"
+                                    name="password"
+                                    class="form-control"
+                                    id="passwordInput"
+                                    placeholder="Придумайте пароль"
+                                    autocomplete="new-password"
+                                    required
+                            >
+                            <label for="passwordInput">Придумайте пароль</label>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <button type="submit" class="button">Создать аккаунт</button>
+                        </div>
+                        <div class="w-100 p-4 text-center">
+                            <a href="{% url 'account:login' %}" class="link">Войти в аккаунт</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    {% if messages %}
+        <div class="message__alert">
+            <div>
+                <picture>
+                    <img src="{% static 'img/close.svg' %}" alt="">
+                </picture>
+                <h4>Ошибка регистрации</h4>
+                {% for message in messages %}
+                    <p>{{ message }}</p>
+                {% endfor %}
+            </div>
+        </div>
+        <script>
+            document.querySelector('.message__alert picture img').addEventListener('click', function() {
+                document.querySelector('.message__alert').style.display = 'none';
+            });
+        </script>
+    {% endif %}
+
+{% endblock %}

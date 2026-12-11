@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.utils.html import format_html
-from catalog.models import Category, Style, Color, Product, AccessoriesCategory, Video
+from catalog.models import Category, Style, Color, Product, AccessoriesCategory, Video, Photo
 
 
 @admin.register(Category)
@@ -66,8 +66,16 @@ class AccessoriesCategoryAdmin(admin.ModelAdmin):
     get_cover.short_description = 'Обложка'
 
 
+class ProductPhotoInline(admin.TabularInline):
+    model = Photo
+    extra = 2
+
+
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
+    inlines = [
+        ProductPhotoInline,
+    ]
     list_display = (
         'title',
         'price',

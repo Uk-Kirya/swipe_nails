@@ -1,17 +1,7 @@
-from uuid import uuid4
-
-from django.conf import settings
-from django.contrib.auth import authenticate, login
-from django.core.paginator import Paginator, PageNotAnInteger, EmptyPage
-from django.db import transaction
-from django.contrib.auth.models import User
+from django.http import HttpRequest, JsonResponse
 from django.db.models import Q, Prefetch
-from django.shortcuts import render, get_object_or_404, redirect
-from django.template.loader import render_to_string
-from django.urls import reverse
+from django.shortcuts import render, get_object_or_404
 from django.views import View
-from django.core.mail import send_mail
-from django.contrib import messages
 
 from catalog.models import Category, Product
 from content.models import Page, Contact, Vacancy, Review, Benefit, AboutHome, Slider
@@ -68,6 +58,41 @@ class ApplicationView(View):
 
 class ArticlePage(View):
     pass
+
+
+class SearchView(View):
+    def get(self, request, **kwargs):
+        query = request.GET.get('query', '')
+
+        SEARCH_FIELDS = [
+            'title',
+            'text_1',
+            'text_2',
+            'text_3',
+            'text_4',
+            'text_5'
+        ]
+
+        q = Q()
+        for field in SEARCH_FIELDS:
+            q |= Q(**{f'{field}__icontains': query})
+
+        products = Product.objects.filter(q, in_stock=True).order_by('order')
+
+        context = {
+            'query': query.strip(),
+            'products': products,
+        }
+
+        return render(request, 'search.html', context=context)
+
+
+def agreed_to_policy(request: HttpRequest) -> JsonResponse:
+    if request.method == "POST":
+        request.session['agreed_to_policy'] = True
+        return JsonResponse({'status': 'ok'})
+    else:
+        return JsonResponse({'status': 'error'}, status=400)
 
 
 import requests

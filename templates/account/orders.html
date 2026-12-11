@@ -1,0 +1,144 @@
+{% extends 'includes/base.html' %}
+{% load static %}
+{% load custom_filters %}
+
+{% block title %}
+    Заказы — Мой профиль
+{% endblock %}
+
+{% block content %}
+    <main>
+        <div class="container inner__header">
+            <div class="row">
+                <div class="col">
+                    <ul data-aos="fade-in" data-aos-delay="">
+                        <li><a href="{% url 'content:home' %}">Главная</a></li>
+                        <li>/</li>
+                        <li>Заказы</li>
+                    </ul>
+                    <h1 data-aos="fade-in" data-aos-delay="300">
+                        <h1>Добро пожаловать{% if user.profile.name %}, {{ user.profile.name }}{% endif %}!</h1>
+                    </h1>
+                </div>
+            </div>
+            <div class="row mt-4">
+                <div class="col-lg-3 mb-3 mb-lg-0">
+                    <ul class="profile__menu">
+                        <li>
+                            <a href="{% url 'account:account' %}">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path fill-rule="evenodd" clip-rule="evenodd" d="M11.8445 21.6619C8.15273 21.6619 5 21.0874 5 18.7866C5 16.4859 8.13273 14.3619 11.8445 14.3619C15.5364 14.3619 18.6891 16.4653 18.6891 18.766C18.6891 21.0659 15.5564 21.6619 11.8445 21.6619Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path fill-rule="evenodd" clip-rule="evenodd" d="M11.8372 11.1736C14.26 11.1736 16.2236 9.20999 16.2236 6.78727C16.2236 4.36454 14.26 2.39999 11.8372 2.39999C9.41452 2.39999 7.44998 4.36454 7.44998 6.78727C7.4418 9.20181 9.3918 11.1654 11.8063 11.1736C11.8172 11.1736 11.8272 11.1736 11.8372 11.1736Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                                Профиль
+                            </a>
+                        </li>
+                        <li class="active">
+                            <a href="{% url 'account:orders' %}">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M5.52377 7.00011C9.41427 5.74396 13.9724 5.45583 16 5.50011C18.0276 5.54438 18.8831 6.26641 19.5 7.50011C20.5 9.50011 20.289 14.4882 18.5 16.0872C16.712 17.6862 9.33015 17.8382 6.87015 16.0872C4.27115 14.2362 5.629 9.19211 5.544 5.74311C5.595 3.81311 3.5 3.50011 3.5 3.50011" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M13 10.5001H15.773" stroke="#36734E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path fill-rule="evenodd" clip-rule="evenodd" d="M7.26399 20.1275C7.56399 20.1275 7.80799 20.3715 7.80799 20.6715C7.80799 20.9725 7.56399 21.2165 7.26399 21.2165C6.96299 21.2165 6.71899 20.9725 6.71899 20.6715C6.71899 20.3715 6.96299 20.1275 7.26399 20.1275Z" fill="#36734E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path fill-rule="evenodd" clip-rule="evenodd" d="M17.5955 20.1275C17.8965 20.1275 18.1405 20.3715 18.1405 20.6715C18.1405 20.9725 17.8965 21.2165 17.5955 21.2165C17.2955 21.2165 17.0515 20.9725 17.0515 20.6715C17.0515 20.3715 17.2955 20.1275 17.5955 20.1275Z" fill="#36734E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                                Заказы
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'account:logout' %}">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M21.791 12.1207H9.75" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M18.8643 9.2047L21.7923 12.1207L18.8643 15.0367" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M16.3599 7.62989C16.0299 4.04989 14.6899 2.74989 9.35986 2.74989C2.25886 2.74989 2.25886 5.05989 2.25886 11.9999C2.25886 18.9399 2.25886 21.2499 9.35986 21.2499C14.6899 21.2499 16.0299 19.9499 16.3599 16.3699" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                Выйти
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="col-lg-8 offset-lg-1">
+                    {% if orders %}
+                        <div class="orders__list">
+                            {% for order in orders %}
+                                <div class="order__item">
+                                    <div class="number__date__order">
+                                        <span>Заказ #{{ order.pk }}</span>
+                                        <span>{{ order.total_sum|price }} ₽</span>
+                                        <span>{{ order.date }}</span>
+                                    </div>
+                                    <div class="order__details__2">
+                                        {% for item in order.items.all %}
+                                            <div>
+                                                <div class="ratio ratio-1x1">
+                                                    <div>
+                                                        <a href="{{ item.product.get_absolute_url }}">
+                                                            <picture>
+                                                                <img src="{{ item.product.image.url }}" alt="">
+                                                            </picture>
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                                <ul>
+                                                    <li>
+                                                        <a href="{{ item.product.get_absolute_url }}">
+                                                            <strong>{{ item.product.title }}</strong>
+                                                        </a>
+                                                    </li>
+                                                    <li>{{ item.product.price|price }} ₽</li>
+                                                    <li class="mt-auto">{{ item.quantity }} шт</li>
+                                                </ul>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                    {% if order.documents.all %}
+                                        <div class="order__documents">
+                                            <b>Документы к заказу</b>
+                                            <ul>
+                                                {% for document in order.documents.all %}
+                                                    <li>
+                                                        <a href="{{ document.file.url }}" target="_blank">
+                                                            <picture>
+                                                                <img src="{% static 'img/documents__menu.svg' %}" alt="">
+                                                            </picture>
+                                                            {{ document.title }}
+                                                        </a>
+                                                    </li>
+                                                {% endfor %}
+                                            </ul>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="empty__placeholder">
+                            <picture>
+                                <img src="{% static 'img/empty__order.svg' %}" alt="">
+                            </picture>
+                            <p>Заказов пока нет ...</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </main>
+
+    {% if messages %}
+        <div class="message__alert">
+            <div>
+                <picture>
+                    <img src="{% static 'img/close.svg' %}" alt="">
+                </picture>
+                {% for message in messages %}
+                    <p>{{ message }}</p>
+                {% endfor %}
+            </div>
+        </div>
+        <script>
+            document.querySelector('.message__alert picture img').addEventListener('click', function() {
+                document.querySelector('.message__alert').style.display = 'none';
+            });
+        </script>
+    {% endif %}
+
+{% endblock %}

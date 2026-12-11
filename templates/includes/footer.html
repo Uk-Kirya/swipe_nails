@@ -71,3 +71,21 @@
         </div>
     </div>
 </footer>
+
+{% if not agreed_to_policy %}
+    <div id="policyAlert">
+        <div>
+            🍪 Мы используем файлы cookie для аналитики и улучшения работы сайта. Подробнее в <a href="{% url 'content:page' 'policy' %}">политике использования cookies</a>.
+        </div>
+        <button type="button" onclick="agreeToPolicy()">Хорошо</button>
+    </div>
+    <script>
+        function agreeToPolicy() {
+            fetch('/agreed-to-policy', { method: 'POST', headers: {'X-CSRFToken': '{{ csrf_token }}'} })
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('policyAlert').style.display = 'none';
+                });
+        }
+    </script>
+{% endif %}

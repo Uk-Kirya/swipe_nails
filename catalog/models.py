@@ -24,6 +24,11 @@ def path_to_video(instance, filename):
     return os.path.join(f'videos', filename)
 
 
+def path_to_photo(instance, filename):
+    filename = f"{uuid4()}.webp"
+    return os.path.join(f'products', filename)
+
+
 class Category(models.Model):
     class Meta:
         verbose_name = 'Категория'
@@ -242,3 +247,15 @@ class Video(models.Model):
     video = models.FileField(upload_to=path_to_video, blank=False, verbose_name='Видео-файл')
     product = models.ForeignKey(Product, on_delete=models.CASCADE, blank=False, verbose_name='Продукт', related_name='videos')
     order = models.IntegerField(default=0, blank=False, verbose_name='Порядковый номер')
+
+
+class Photo(models.Model):
+    class Meta:
+        verbose_name = 'Фотография'
+        verbose_name_plural = 'Фотографии'
+        ordering = 'order',
+
+    photo = models.ImageField(upload_to=path_to_photo, blank=False, verbose_name='Фото')
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, blank=False, verbose_name='Продукт', related_name='photos')
+    order = models.IntegerField(default=0, blank=False, verbose_name='Порядковый номер')
+

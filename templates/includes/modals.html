@@ -26,7 +26,7 @@
     </picture>
     <div class="offcanvas-body">
         <b>Поиск по каталогу</b>
-        <form action="#" method="get" class="needs-validation" novalidate>
+        <form action="{% url 'content:search' %}" method="get" class="needs-validation" novalidate>
             <input type="text" name="query" placeholder="Введите слово" class="form-control p-2" required>
             <button type="submit">Искать</button>
         </form>

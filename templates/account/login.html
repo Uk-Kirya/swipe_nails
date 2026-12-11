@@ -1,0 +1,85 @@
+{% extends 'includes/base.html' %}
+
+{% load static %}
+
+{% block title %}
+    Авторизация — Swipe Nails
+{% endblock %}
+
+{% block content %}
+    <main>
+        <div class="container inner__header">
+            <div class="row">
+                <div class="col">
+                    <ul data-aos="fade-in" data-aos-delay="">
+                        <li><a href="{% url 'content:home' %}">Главная</a></li>
+                        <li>/</li>
+                        <li>Авторизация</li>
+                    </ul>
+                    <h1 data-aos="fade-in" data-aos-delay="300">Авторизация</h1>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row justify-content-center" data-aos="fade-in" data-aos-delay="600">
+                <div class="col-11 col-md-6 col-lg-4">
+                    <form action="{% url 'account:login' %}" method="post" class="needs-validation mt-3" novalidate>
+                        {% csrf_token %}
+                        <div class="form-floating mb-3">
+                            <input
+                                    type="email"
+                                    name="email"
+                                    class="form-control"
+                                    id="emailInput"
+                                    placeholder="Ваш E-mail"
+                                    autocomplete="off"
+                                    required
+                            >
+                            <label for="emailInput">Ваш E-mail</label>
+                        </div>
+                        <div class="form-floating mb-3">
+                            <input
+                                    type="password"
+                                    name="password"
+                                    class="form-control"
+                                    id="passwordInput"
+                                    autocomplete="off"
+                                    placeholder="Ваш пароль"
+                                    required
+                            >
+                            <label for="passwordInput">Ваш пароль</label>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <button type="submit" class="button">Войти</button>
+                        </div>
+                        <div class="w-100 p-4 text-center flex-wrap d-flex align-items-center gap-4 justify-content-lg-between justify-content-center">
+                            <a href="{% url 'account:password_reset' %}" class="link">Забыл пароль</a>
+                            <a href="{% url 'account:register' %}" class="link">Зарегистрироваться</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    {% if messages %}
+        <div class="message__alert">
+            <div>
+                <picture>
+                    <img src="{% static 'img/close.svg' %}" alt="">
+                </picture>
+                <h4>Ошибка авторизации</h4>
+                {% for message in messages %}
+                    <p>{{ message }}</p>
+                {% endfor %}
+            </div>
+        </div>
+        <script>
+            document.querySelector('.message__alert picture img').addEventListener('click', function() {
+                document.querySelector('.message__alert').style.display = 'none';
+            });
+        </script>
+    {% endif %}
+
+{% endblock %}

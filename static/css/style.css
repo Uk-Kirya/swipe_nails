@@ -356,7 +356,8 @@ main {
     gap: 1rem;
 }
 
-#search form button {
+#search form button,
+.search__result__form button {
     background-color: var(--black);
     color: var(--white);
     font-size: .9rem;
@@ -365,7 +366,8 @@ main {
     border-radius: .375rem;
 }
 
-#search form button:hover {
+#search form button:hover,
+.search__result__form button:hover {
     background-color: var(--gray_2);
     color: var(--black);
 }
@@ -1395,6 +1397,232 @@ label em {
     display: none;
 }
 
+#policyAlert {
+    position: fixed;
+    right: .75rem;
+    bottom: .75rem;
+    z-index: 99;
+    width: calc(100% - 1.5rem);
+    max-width: 400px;
+    padding: 1rem;
+    font-size: .8rem;
+    background-color: var(--white);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, .2);
+}
+
+#policyAlert p {
+    margin: 0;
+}
+
+#policyAlert a {
+    color: var(--green_2);
+    text-decoration: underline !important;
+}
+
+#policyAlert a:hover {
+    color: var(--gray_1);
+}
+
+#policyAlert button {
+    width: 100%;
+    border: 0;
+    padding: .375rem;
+    font-size: .9rem;
+    background-color: var(--black);
+    color: var(--white);
+}
+
+#policyAlert button:hover {
+    background-color: var(--gray_1);
+    color: var(--white);
+}
+
+.message__alert {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    left: 0;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 99;
+    color: #1a1d20;
+    background-color: #00000095;
+}
+
+.message__alert > div {
+    padding: 2rem;
+    background-color: #fff;
+    font-size: 1.5rem;
+    color: #1a1d20;
+    width: calc(100% - 1.5rem);
+    max-width: 500px;
+    position: relative;
+    overflow: hidden;
+}
+
+.message__alert > div p {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.message__alert > div > picture {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    cursor: pointer;
+    transition: .3s all;
+}
+
+.message__alert > div > picture:hover {
+    transform: scale(1.2);
+}
+
+.button {
+    width: 100%;
+    padding: .5rem;
+    border-radius: .5rem;
+    border: 0;
+    background-color: var(--black);
+    color: var(--white);
+}
+
+.button:hover {
+    color: var(--black);
+    background-color: var(--gray_2);
+}
+
+.link {
+    color: var(--green_2);
+}
+
+.link:hover {
+    color: var(--green_1);
+}
+
+.avatar-upload {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.avatar-upload .avatar-edit {
+    position: absolute;
+    right: 0;
+    top: 0;
+    z-index: 1;
+}
+
+.avatar-upload .avatar-edit input {
+    display: none;
+}
+
+.avatar-upload .avatar-edit svg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    margin: .75rem 0 0 .75rem;
+}
+
+.avatar-upload .avatar-edit label {
+    display: inline-block;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 100%;
+    background: #FFFFFF;
+    box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.12);
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+}
+
+.avatar-upload .avatar-edit label:hover {
+    background-color: var(--gray_2);
+}
+
+.avatar-upload .avatar-edit label path {
+    stroke: #000;
+    transition: all 0.2s ease-in-out;
+}
+
+.avatar-upload .avatar-preview {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    border-radius: 100%;
+}
+
+.avatar-upload .avatar-preview > div {
+    width: 100%;
+    height: 100%;
+    border-radius: 100%;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+.profile__container input {
+    color: #fff !important;
+    background-color: #222 !important;
+    border-color: transparent !important;
+    padding: 1.5rem;
+    transition: .3s all;
+}
+
+.profile__container input:focus {
+    background-color: #353535 !important;
+}
+
+.profile__container input::placeholder {
+    color: #fff;
+}
+
+.profile__container form button {
+    width: 100%;
+    background-color: var(--gray_2);
+    padding: 1.5rem;
+    border: 0 !important;
+}
+
+.profile__container form button:hover {
+    background-color: #fff;
+}
+
+.profile__menu {
+    background-color: #f9f9f9;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem !important;
+    border-radius: 1.5rem;
+    padding: 1.5rem !important;
+    align-items: start !important;
+}
+
+.profile__menu a {
+    color: var(--gray_1);
+    font-size: 1rem;
+    display: flex;
+    align-content: center;
+    gap: .5rem;
+}
+
+.profile__menu .active a {
+    color: var(--green_2);
+}
+
+.profile__menu a svg path {
+    stroke: var(--gray_1) !important;
+    transition: .3s all;
+}
+
+.profile__menu a:hover svg path,
+.profile__menu .active a svg path {
+    stroke: var(--green_2) !important;
+}
+
 @media (min-width: 1440px) {
 
     .container,
@@ -1606,5 +1834,11 @@ label em {
 
     .product__gallery .owl-nav button {
         margin-top: 500px !important;
+    }
+
+    .profile__menu {
+        flex-direction: row;
+        justify-content: space-between;
+        margin-bottom: 1.5rem !important;
     }
 }

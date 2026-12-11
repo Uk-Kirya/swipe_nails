@@ -22,6 +22,8 @@ from django.conf.urls.static import static
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('catalog/', include('catalog.urls')),
+    path('account/', include('account.urls')),
+    path('', include('shop.urls')),
     path('', include('content.urls')),
     path('ckeditor/', include('ckeditor_uploader.urls')),
 ]

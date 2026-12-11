@@ -3,6 +3,7 @@ from typing import Any
 from django.contrib.auth.models import User, Group
 from django.http import HttpRequest
 
+from account.models import Profile
 from content.models import Page, SocialNetwork, PaymentMethods, Vacancy, Contact, Review, Benefit, Slider
 from catalog.models import Category, Style, Color, Product, AccessoriesCategory, Video
 from faq.models import CategoryFaq, QuestionFaq
@@ -15,6 +16,7 @@ def context_all(request: HttpRequest) -> dict[str, Any]:
         'pages': Page.objects.all().order_by('order'),
         'socials': SocialNetwork.objects.all(),
         'payment_methods': PaymentMethods.objects.all(),
+        "agreed_to_policy": request.session.get('agreed_to_policy', False),
     }
 
     return context
@@ -26,7 +28,7 @@ def admin_stats(request):
             'categories_count': Category.objects.count(),
             'styles_count': Style.objects.count(),
             'colors_count': Color.objects.count(),
-            'product_count': Product.objects.count(),
+            'products_count': Product.objects.count(),
             'acessories_count': AccessoriesCategory.objects.count(),
             'categoriesfaq_count': CategoryFaq.objects.count(),
             'questions_count': QuestionFaq.objects.count(),
@@ -44,5 +46,6 @@ def admin_stats(request):
             'instructioncards_count': InstructionCard.objects.count(),
             'questioninstructions_count': QuestionInstruction.objects.count(),
             'expertadvices_count': ExpertAdvice.objects.count(),
+            'profiles__count': Profile.objects.count(),
         }
     return {}

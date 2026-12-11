@@ -16,7 +16,7 @@
                     <div>
                     
                         {% if slide.title %}
-                            <h1>{{ slide }}</h1>
+                            <h1>{{ slide | safe }}</h1>
                         {% endif %}
 
                         {% if slide.text %}
@@ -103,14 +103,16 @@
                                         </div>
                                     </div>
                                     {% if product.in_stock %}
-                                        <form>
-                                            <button class="to__cart">
-                                                В корзину
-                                                <picture>
-                                                    <img src="{% static 'img/cart_white.svg' %}" alt="">
-                                                </picture>
-                                            </button>
-                                        </form>
+                                        {% if product.price %}
+                                            <form>
+                                                <button class="to__cart">
+                                                    В корзину
+                                                    <picture>
+                                                        <img src="{% static 'img/cart_white.svg' %}" alt="">
+                                                    </picture>
+                                                </button>
+                                            </form>
+                                        {% endif %}
                                     {% else %}
                                         <button class="to__cart to__cart__none">
                                             Сообщить о поступлении
@@ -168,14 +170,16 @@
                                         </div>
                                     </div>
                                     {% if product.in_stock %}
-                                        <form>
-                                            <button class="to__cart">
-                                                В корзину
-                                                <picture>
-                                                    <img src="{% static 'img/cart_white.svg' %}" alt="">
-                                                </picture>
-                                            </button>
-                                        </form>
+                                        {% if product.price %}
+                                            <form>
+                                                <button class="to__cart">
+                                                    В корзину
+                                                    <picture>
+                                                        <img src="{% static 'img/cart_white.svg' %}" alt="">
+                                                    </picture>
+                                                </button>
+                                            </form>
+                                        {% endif %}
                                     {% else %}
                                         <button class="to__cart to__cart__none">
                                             Сообщить о поступлении
@@ -273,12 +277,14 @@
                                         </div>
                                     </div>
                                     <form>
-                                        <button class="to__cart">
-                                            В корзину
-                                            <picture>
-                                                <img src="{% static 'img/cart_white.svg' %}" alt="">
-                                            </picture>
-                                        </button>
+                                        {% if product.price %}
+                                            <button class="to__cart">
+                                                В корзину
+                                                <picture>
+                                                    <img src="{% static 'img/cart_white.svg' %}" alt="">
+                                                </picture>
+                                            </button>
+                                        {% endif %}
                                     </form>
                                 </div>
                             {% endif %}
