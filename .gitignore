@@ -27,3 +27,5 @@ uploads/
 .idea/
 
 sent_emails/
+
+logs/
