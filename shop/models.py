@@ -11,6 +11,11 @@ def path_to_documents__root(instance, filename):
 
 
 class Order(models.Model):
+    class PaymentStatus(models.TextChoices):
+        PENDING = 'pending', 'Ожидает оплаты'
+        PAID = 'paid', 'Оплачен'
+        FAILED = 'failed', 'Оплата не прошла'
+
     class Meta:
         verbose_name = 'Заказ'
         verbose_name_plural = 'Заказы'
@@ -31,6 +36,10 @@ class Order(models.Model):
     date = models.DateTimeField(auto_now_add=True, blank=False, null=False, verbose_name='Дата заказа')
     status = models.CharField(max_length=500, blank=False, null=False, choices=STATUS, verbose_name='Статус заказа')
     user = models.ForeignKey(Profile, blank=True, on_delete=models.CASCADE, verbose_name='Покупатель')
+    payment_status = models.CharField(max_length=10, blank=True, default='', choices=PaymentStatus.choices,
+                                      verbose_name='Статус онлайн-оплаты')
+    smartcore_order_id = models.UUIDField(unique=True, null=True, editable=False)
+    smartcore_form_url = models.URLField(max_length=2048, blank=True, editable=False)
 
     def __str__(self):
         return f'Заказ #{self.id} от {self.name} на сумму {self.total_sum}'

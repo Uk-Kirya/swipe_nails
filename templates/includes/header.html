@@ -38,7 +38,10 @@
                             <img src="{% static 'img/user.svg' %}" alt="">
                         </picture>
                     </a>
-                    <a href="{% url 'shop:cart' %}">
+                    <a href="{% url 'shop:cart' %}" class="shop__cart__header">
+                        {% if cart_count %}
+                            <span>{{ cart_count }}</span>
+                        {% endif %}
                         <picture>
                             <img src="{% static 'img/cart.svg' %}" alt="">
                         </picture>

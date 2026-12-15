@@ -35,6 +35,10 @@ ALLOWED_HOSTS = [
 DOMAIN = 'swipe-nails.com'
 PROTOCOL = 'https:/'
 
+SMARTCORE_MERCHANT_KEY = os.environ.get('SMARTCORE_MERCHANT_KEY', '')
+SMARTCORE_SECRET = os.environ.get('SMARTCORE_SECRET', '')
+SMARTCORE_ACCOUNT = os.environ.get('SMARTCORE_ACCOUNT', '')
+
 CSRF_TRUSTED_ORIGINS = [
     'http://swipe-nails.com',
     'https://swipe-nails.com',

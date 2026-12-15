@@ -1,5 +1,6 @@
 from django.urls import path
 
+from . import smartcore
 from .views import (
     CartView,
     AddCartView,
@@ -21,5 +22,7 @@ urlpatterns = [
     path('make-order/', MakeOrderView.as_view(), name='make_order'),
     path('order/', OrderView.as_view(), name='order'),
     path('order-success/', OrderSuccessView.as_view(), name='order_success'),
+    path('order-success/<int:order_id>/', OrderSuccessView.as_view(), name='online_order_success'),
+    path('payments/smartcore/callback/', smartcore.callback, name='smartcore_callback'),
     path('dc/', DeleteAllCart.as_view(), name='dc'),
 ]

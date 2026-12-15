@@ -61,11 +61,21 @@
                         <div class="orders__list">
                             {% for order in orders %}
                                 <div class="order__item">
+                                    {% if order.status == 'in_process' %}
+                                        <span class="in__process__tag">В процессе</span>
+                                    {% elif order.status == 'done' %}
+                                        <span class="done__tag">Выполнен</span>
+                                    {% else %}
+                                        <span class="cancel__tag">Отменен</span>
+                                    {% endif %}
                                     <div class="number__date__order">
                                         <span>Заказ #{{ order.pk }}</span>
-                                        <span>{{ order.total_sum|price }} ₽</span>
+                                        <span>{{ order.total_sum|price }} {% if order.smartcore_order_id %}₸{% else %}₽{% endif %}</span>
                                         <span>{{ order.date }}</span>
                                     </div>
+                                    {% if order.smartcore_order_id %}
+                                        <a href="{% url 'shop:online_order_success' order.pk %}">{{ order.get_payment_status_display }}</a>
+                                    {% endif %}
                                     <div class="order__details__2">
                                         {% for item in order.items.all %}
                                             <div>
@@ -73,7 +83,7 @@
                                                     <div>
                                                         <a href="{{ item.product.get_absolute_url }}">
                                                             <picture>
-                                                                <img src="{{ item.product.image.url }}" alt="">
+                                                                <img src="{{ item.product.cover_1.url }}" alt="">
                                                             </picture>
                                                         </a>
                                                     </div>
@@ -84,7 +94,7 @@
                                                             <strong>{{ item.product.title }}</strong>
                                                         </a>
                                                     </li>
-                                                    <li>{{ item.product.price|price }} ₽</li>
+                                                    <li>{{ item.product.price|price }} {% if order.smartcore_order_id %}₸{% else %}₽{% endif %}</li>
                                                     <li class="mt-auto">{{ item.quantity }} шт</li>
                                                 </ul>
                                             </div>
@@ -93,27 +103,23 @@
                                     {% if order.documents.all %}
                                         <div class="order__documents">
                                             <b>Документы к заказу</b>
-                                            <ul>
-                                                {% for document in order.documents.all %}
-                                                    <li>
-                                                        {% if document.file %}
-                                                            <a href="{{ document.file.url }}" target="_blank">
-                                                                <picture>
-                                                                    <img src="{% static 'img/documents__menu.svg' %}" alt="">
-                                                                </picture>
-                                                                {{ document.title }}
-                                                            </a>
-                                                        {% else %}
-                                                            <a href="{{ document.link }}" target="_blank">
-                                                                <picture>
-                                                                    <img src="{% static 'img/documents__menu.svg' %}" alt="">
-                                                                </picture>
-                                                                {{ document.title }}
-                                                            </a>
-                                                        {% endif %}
-                                                    </li>
-                                                {% endfor %}
-                                            </ul>
+                                            {% for document in order.documents.all %}
+                                                {% if document.file %}
+                                                    <a href="{{ document.file.url }}" target="_blank">
+                                                        <picture>
+                                                            <img src="{% static 'img/documents__menu.svg' %}" alt="">
+                                                        </picture>
+                                                        {{ document.title }}
+                                                    </a>
+                                                {% else %}
+                                                    <a href="{{ document.link }}" target="_blank">
+                                                        <picture>
+                                                            <img src="{% static 'img/documents__menu.svg' %}" alt="">
+                                                        </picture>
+                                                        {{ document.title }}
+                                                    </a>
+                                                {% endif %}
+                                            {% endfor %}
                                         </div>
                                     {% endif %}
                                 </div>

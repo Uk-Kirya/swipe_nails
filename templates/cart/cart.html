@@ -24,70 +24,75 @@
 
         <div class="container">
             <div class="row justify-content-center" data-aos="fade-in" data-aos-delay="600">
-                <div class="col-lg-8">
+                <div class="col-lg-8 product__items">
                     {% if products %}
                         {% for product in products %}
-                            <div class="product__in__cart">
-                                <div>
-                                    <a href="{{ product.get_absolute_url }}">
-                                        <div class="ratio ratio-1x1">
-                                            <div>
-                                                <picture>
-                                                    <img src="{{ product.image.url }}" alt="{{ product }}" title="{{ product }}">
-                                                </picture>
-                                            </div>
-                                        </div>
-                                    </a>
-                                </div>
-                                <div>
-                                    <div class="cp__1">
-                                        <div>
-                                            <a href="{{ product.get_absolute_url }}">{{ product.title_h1 }}</a>
-                                        </div>
-                                        <div class="product__count">
-                                            <div>
-                                                <form action="{% url 'shop:count_cart' %}" method="post">
-                                                    {% csrf_token %}
-                                                    <input type="hidden" name="product_id" value="{{ product.id }}">
-                                                    <input type="hidden" name="next_url" value="{{ request.path }}">
-                                                    <button type="submit" class="product__count__minus">
-                                                        <picture>
-                                                            <img src="{% static 'img/minus.svg' %}" alt="">
-                                                        </picture>
-                                                    </button>
-                                                </form>
-                                                <span>{{ product.quantity }}</span>
-                                                <form action="{% url 'shop:add_cart' %}" method="post">
-                                                    {% csrf_token %}
-                                                    <input type="hidden" name="product_id" value="{{ product.id }}">
-                                                    <input type="hidden" name="next_url" value="{{ request.path }}">
-                                                    <button type="submit" class="product__count__plus">
-                                                        <picture>
-                                                            <img src="{% static 'img/plus.svg' %}" alt="">
-                                                        </picture>
-                                                    </button>
-                                                </form>
-                                            </div>
-                                        </div>
-                                        <div>
-                                            <b>{{ product.price | price }} ₸</b>
-                                        </div>
-                                    </div>
+                            <div class="product__item">
+
+                                {# Удалить #}
+                                <form action="{% url 'shop:remove_cart' %}" method="post" class="product__item__delete">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="product_id" value="{{ product.id }}">
+                                    <input type="hidden" name="next_url" value="{{ request.path }}">
+                                    <button type="submit">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-x-lg" viewBox="0 0 16 16">
+                                            <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/>
+                                        </svg>
+                                    </button>
+                                </form>
+
+                                {# Обложка товара #}
+                                <div class="ratio ratio-1x1 product__item__cover">
                                     <div>
-                                        <form action="{% url 'shop:remove_cart' %}" method="post">
+                                        <a href="{{ product.get_absolute_url }}">
+                                            <picture>
+                                                <img src="{{ product.cover_1.url }}" alt="">
+                                            </picture>
+                                        </a>
+                                    </div>
+                                </div>
+
+                                {# Контейнер с названием ценами и кол-вом #}
+                                <div class="product__item__info">
+                                    {# Заголовок и цена #}
+                                    <div class="product__item__title_price">
+                                        <a href="{{ product.get_absolute_url }}">{{ product.title }}</a>
+                                        <b>{{ product.price | price }} ₸</b>
+                                    </div>
+
+                                    {# Количество товара #}
+                                    <div class="product__item__count">
+                                        <form action="{% url 'shop:count_cart' %}" method="post">
                                             {% csrf_token %}
                                             <input type="hidden" name="product_id" value="{{ product.id }}">
                                             <input type="hidden" name="next_url" value="{{ request.path }}">
-                                            <button type="submit" class="remove_from_cart">
-                                                <picture>
-                                                    <img src="{% static 'img/delete.svg' %}" alt="">
-                                                </picture>
-                                                Удалить
+                                            <button type="submit">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-dash-lg" viewBox="0 0 16 16">
+                                                    <path fill-rule="evenodd" d="M2 8a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11A.5.5 0 0 1 2 8"/>
+                                                </svg>
+                                            </button>
+                                        </form>
+                                        {{ product.quantity }}
+                                        <form action="{% url 'shop:add_cart' %}" method="post">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="product_id" value="{{ product.id }}">
+                                            <input type="hidden" name="next_url" value="{{ request.path }}">
+                                            <button type="submit">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-plus-lg" viewBox="0 0 16 16">
+                                                    <path fill-rule="evenodd" d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2"/>
+                                                </svg>
                                             </button>
                                         </form>
                                     </div>
+
+                                    {# Общая цена за количество #}
+                                    <div class="product__item__total_price">
+                                        <b>{{ product.price|multiply:product.quantity|price }} ₸</b>
+                                    </div>
                                 </div>
+
                             </div>
+
                         {% endfor %}
                     {% else %}
                         <p class="text-center">Ваша корзина пуста</p>
@@ -95,32 +100,34 @@
                 </div>
                 {% if products %}
                     <div class="col-lg-3 offset-lg-1 mt-5 mt-lg-0">
-                        <div class="itogo__block">
-                            <div>
+                        <div class="cart__sidebar">
+                            <div class="itogo__block">
                                 <div>
-                                    К оплате
+                                    <div>
+                                        К оплате
+                                    </div>
+                                    <div>
+                                        <b>{{ total_price }} ₸</b>
+                                    </div>
                                 </div>
                                 <div>
-                                    {{ total_price }} ₸
+                                    <div>
+                                        Количество товаров
+                                    </div>
+                                    <div>
+                                        {{ cart_count }}
+                                    </div>
                                 </div>
                             </div>
-                            <div>
-                                <div>
-                                    Количество товаров
+                            {% if user.is_authenticated %}
+                                <a href="{% url 'shop:make_order' %}" class="button">Оформить заказ</a>
+                            {% else %}
+                                <div class="auth__text">
+                                    <p>Для оформление заказа, необходимо</p>
+                                    <button data-bs-target="#auth__modal" data-bs-toggle="modal" class="button">Авторизоваться</button>
                                 </div>
-                                <div>
-                                    {{ cart_count }}
-                                </div>
-                            </div>
+                            {% endif %}
                         </div>
-                        {% if user.is_authenticated %}
-                            <a href="{% url 'shop:make_order' %}" class="make__order">Оформить заказ</a>
-                        {% else %}
-                            <div class="auth__text">
-                                Для оформление заказа, необходимо
-                                <button data-bs-target="#auth__modal" data-bs-toggle="modal">Авторизоваться</button>
-                            </div>
-                        {% endif %}
                     </div>
                 {% endif %}
             </div>

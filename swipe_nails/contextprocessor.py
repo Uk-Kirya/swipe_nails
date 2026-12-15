@@ -1,6 +1,6 @@
 from typing import Any
 
-from django.contrib.auth.models import User, Group
+from django.contrib.auth.models import User , Group
 from django.http import HttpRequest
 
 from account.models import Profile

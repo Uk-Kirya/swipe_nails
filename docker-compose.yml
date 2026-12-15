@@ -3,6 +3,10 @@ services:
   django:
     build: .
     container_name: SwipeNails
+    environment:
+      SMARTCORE_MERCHANT_KEY: ${SMARTCORE_MERCHANT_KEY:-}
+      SMARTCORE_SECRET: ${SMARTCORE_SECRET:-}
+      SMARTCORE_ACCOUNT: ${SMARTCORE_ACCOUNT:-}
     volumes:
       - .:/app
       - ./media:/app/media

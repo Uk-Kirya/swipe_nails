@@ -15,7 +15,7 @@ class DocumentItem(admin.TabularInline):
 
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
-    list_display = 'get_title', 'date', 'total_sum', 'payment', 'user', 'status'
+    list_display = 'get_title', 'date', 'total_sum', 'payment', 'user', 'status', 'payment_status'
     list_display_links = 'get_title',
     inlines = [
         OrderItem,
@@ -26,6 +26,7 @@ class OrderAdmin(admin.ModelAdmin):
         'date',
         'status',
         'payment',
+        'payment_status',
         'delivery'
     ]
 
@@ -37,7 +38,8 @@ class OrderAdmin(admin.ModelAdmin):
     ]
 
     readonly_fields = [
-        'user'
+        'user',
+        'payment_status',
     ]
 
     def get_title(self, obj):
