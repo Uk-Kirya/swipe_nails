@@ -37,7 +37,7 @@ PROTOCOL = 'https:/'
 
 SMARTCORE_MERCHANT_KEY = os.environ.get('SMARTCORE_MERCHANT_KEY', 'UltraService-TX')
 SMARTCORE_SECRET = os.environ.get('SMARTCORE_SECRET', '88m7Xl26CRSF5SwGs883IcJ0D3XWEQCQ')
-SMARTCORE_ACCOUNT = os.environ.get('SMARTCORE_ACCOUNT', '')
+SMARTCORE_ACCOUNT = os.environ.get('SMARTCORE_ACCOUNT', 'KZT-sandbox')
 
 CSRF_TRUSTED_ORIGINS = [
     'http://swipe-nails.com',
