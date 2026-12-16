@@ -64,7 +64,7 @@
                         </div>
                     </div>
                     {% if online_order %}
-                        <p class="mt-3" role="status">{{ online_order.get_payment_status_display }}</p>
+                        <p class="mt-3 text-center" role="status">{{ online_order.get_payment_status_display }}</p>
                         {% if online_order.payment_status == 'pending' and not online_order.smartcore_form_url %}
                             <p>Форма оплаты пока недоступна.</p>
                         {% endif %}
@@ -72,7 +72,7 @@
                     <div class="order__details__next">
                         {% if online_order.payment_status == 'pending' %}
                             {% if online_order.smartcore_form_url %}
-                                <a href="{{ online_order.smartcore_form_url }}" class="button">Перейти к оплате</a>
+                                <a href="{{ online_order.smartcore_form_url }}" class="button">Обновить статус платежа</a>
                             {% elif request.session.cart %}
                                 <a href="{% url 'shop:make_order' %}" class="button">Вернуться к оформлению</a>
                             {% endif %}
