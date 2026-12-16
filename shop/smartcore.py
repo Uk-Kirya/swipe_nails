@@ -17,7 +17,7 @@ from shop.models import Order
 
 CARD_PAYMENT = 'Оплата картой'
 CURRENCY = 'KZT'
-API_URL = 'https://api-gateway.smartcore.pro/initPayment'
+API_URL = 'https://api-gateway.smartcore.pro'
 
 
 class SmartCoreError(Exception):
@@ -30,6 +30,27 @@ def configured():
 
 def amount_in_minor_units(order):
     return int(order.total_sum * 100)
+
+
+def request_api(path, payload, timeout):
+    try:
+        response = requests.post(
+            API_URL + path,
+            json=payload,
+            auth=(settings.SMARTCORE_MERCHANT_KEY, settings.SMARTCORE_SECRET),
+            timeout=timeout,
+            allow_redirects=False,
+        )
+        response.raise_for_status()
+        result = response.json()
+    except requests.HTTPError as error:
+        raise SmartCoreError(f'HTTP {error.response.status_code}') from error
+    except (requests.RequestException, ValueError) as error:
+        raise SmartCoreError(type(error).__name__) from error
+
+    if not isinstance(result, dict):
+        raise SmartCoreError('API returned an invalid response')
+    return result
 
 
 def create_payment(order):
@@ -45,22 +66,8 @@ def create_payment(order):
         'fail_url': return_url,
         'callback_url': origin + reverse('shop:smartcore_callback'),
     }
-    try:
-        response = requests.post(
-            API_URL,
-            json=payload,
-            auth=(settings.SMARTCORE_MERCHANT_KEY, settings.SMARTCORE_SECRET),
-            timeout=(3, 10),
-            allow_redirects=False,
-        )
-        response.raise_for_status()
-        result = response.json()
-    except requests.HTTPError as error:
-        raise SmartCoreError(f'HTTP {error.response.status_code}') from error
-    except (requests.RequestException, ValueError) as error:
-        raise SmartCoreError(type(error).__name__) from error
-
-    if not isinstance(result, dict) or result.get('status') not in (0, 1):
+    result = request_api('/initPayment', payload, timeout=(3, 10))
+    if result.get('status') not in (0, 1):
         raise SmartCoreError('API did not create a payment form')
 
     form_url = result.get('form_url')
@@ -69,6 +76,39 @@ def create_payment(order):
     except ValidationError as error:
         raise SmartCoreError('API returned an invalid payment form URL') from error
     return form_url
+
+
+def apply_payment_status(order, status):
+    orders = Order.objects.filter(pk=order.pk, total_sum=order.total_sum)
+    if status == 2:
+        orders.exclude(payment_status=Order.PaymentStatus.PAID).update(payment_status=Order.PaymentStatus.PAID)
+    elif status == -1:
+        orders.filter(payment_status=Order.PaymentStatus.PENDING).update(payment_status=Order.PaymentStatus.FAILED)
+
+
+def check_payment_status(order):
+    if not (settings.SMARTCORE_MERCHANT_KEY and settings.SMARTCORE_SECRET):
+        raise SmartCoreError('API credentials are unavailable')
+
+    order_id = str(order.smartcore_order_id)
+    result = request_api('/check', {'order_id': order_id}, timeout=(3, 5))
+    status = result.get('status')
+    if (
+        result.get('err')
+        or result.get('order_id') != order_id
+        or result.get('type') not in (None, 'Payment')
+        or result.get('currency') not in (None, CURRENCY)
+        or type(status) is not int
+        or status not in (-1, 0, 1, 2)
+    ):
+        raise SmartCoreError('API returned an invalid payment status')
+
+    if status in (-1, 2):
+        amount = result.get('amount')
+        if type(amount) is not int or amount != amount_in_minor_units(order):
+            raise SmartCoreError('API returned a mismatched payment amount')
+        apply_payment_status(order, status)
+    return status
 
 
 @csrf_exempt
@@ -106,10 +146,5 @@ def callback(request):
     if params.get('amount') != str(amount_in_minor_units(order)):
         return HttpResponse(status=400)
 
-    orders = Order.objects.filter(pk=order.pk, total_sum=order.total_sum)
-    if status == '2':
-        orders.exclude(payment_status=Order.PaymentStatus.PAID).update(payment_status=Order.PaymentStatus.PAID)
-    elif status == '-1':
-        orders.filter(payment_status=Order.PaymentStatus.PENDING).update(payment_status=Order.PaymentStatus.FAILED)
-
+    apply_payment_status(order, int(status))
     return HttpResponse()

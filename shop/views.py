@@ -4,15 +4,17 @@ from uuid import UUID, uuid4
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.contrib.auth.views import redirect_to_login
 from django.core import signing
 from django.core.mail import EmailMultiAlternatives, send_mail
 from django.db import IntegrityError, transaction
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
+from django.urls import reverse
+from django.utils.decorators import method_decorator
 from django.utils.html import strip_tags
 from django.views import View
+from django.views.decorators.cache import never_cache
 
 from catalog.models import Product
 from shop import smartcore
@@ -269,18 +271,7 @@ class OrderView(LoginRequiredMixin, View):
 
 
 class OrderSuccessView(View):
-    def get(self, request: HttpRequest, order_id=None) -> HttpResponse:
-        if order_id is not None:
-            if not request.user.is_authenticated:
-                return redirect_to_login(request.get_full_path())
-            order = get_object_or_404(
-                Order, pk=order_id, user__user=request.user, smartcore_order_id__isnull=False,
-            )
-            return render(request, 'cart/order-success.html', {
-                'order_data': order_details(order),
-                'online_order': order,
-            })
-
+    def get(self, request: HttpRequest) -> HttpResponse:
         order_data = request.session.get('order_data', {})
 
         if order_data is None:
@@ -291,6 +282,34 @@ class OrderSuccessView(View):
         }
 
         return render(request, 'cart/order-success.html', context=context)
+
+
+@method_decorator(never_cache, name='dispatch')
+class OnlineOrderSuccessView(LoginRequiredMixin, View):
+    def get_order(self, request: HttpRequest, order_id: int) -> Order:
+        return get_object_or_404(
+            Order, pk=order_id, user__user=request.user, smartcore_order_id__isnull=False,
+        )
+
+    def get(self, request: HttpRequest, order_id: int) -> HttpResponse:
+        order = self.get_order(request, order_id)
+        return render(request, 'cart/order-success.html', {
+            'order_data': order_details(order),
+            'online_order': order,
+        })
+
+    def post(self, request: HttpRequest, order_id: int) -> HttpResponse:
+        order = self.get_order(request, order_id)
+        if order.payment_status == Order.PaymentStatus.PENDING:
+            try:
+                status = smartcore.check_payment_status(order)
+            except smartcore.SmartCoreError as error:
+                logger.warning('SmartCore payment status for order %s: %s', order.pk, error)
+                messages.error(request, 'Не удалось проверить статус. Попробуйте ещё раз.', extra_tags='payment-check')
+            else:
+                if status in (0, 1):
+                    messages.info(request, 'Статус проверен. Оплата пока не подтверждена.', extra_tags='payment-check')
+        return redirect(reverse('shop:online_order_success', args=[order.pk]) + '#payment-status')
 
 
 class DeleteAllCart(View):

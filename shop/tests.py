@@ -178,3 +178,128 @@ class SmartCorePaymentTests(TestCase):
         self.assertEqual(order.status, 'in_process')
         self.assertIsNone(order.smartcore_order_id)
         self.gateway.assert_not_called()
+
+    def test_refresh_confirms_payment_and_never_queries_it_again(self):
+        order = self.start_online_payment()
+        path = reverse('shop:online_order_success', args=[order.pk])
+        self.gateway.reset_mock()
+
+        pending_page = self.client.get(path)
+        self.assertContains(pending_page, 'В процессе')
+        self.assertContains(pending_page, 'Обновить статус платежа')
+        self.assertContains(pending_page, f'<form method="post" action="{path}">')
+        self.assertContains(pending_page, f'href="{PAYMENT_URL}">Перейти к оплате</a>')
+        self.assertIn('no-store', pending_page.headers['Cache-Control'])
+        self.gateway.assert_not_called()
+
+        self.gateway.return_value.json.return_value = {
+            'order_id': str(order.smartcore_order_id),
+            'status': 2,
+            'amount': ORDER_TOTAL_MINOR,
+            'type': 'Payment',
+            'currency': 'KZT',
+        }
+        response = self.client.post(path, follow=True)
+        self.assertEqual(response.redirect_chain, [(path + '#payment-status', 302)])
+        self.assertContains(response, 'Оплачен')
+        self.assertNotContains(response, 'Обновить статус платежа')
+        order.refresh_from_db()
+        self.assertEqual(order.payment_status, 'paid')
+        self.assertEqual(order.status, 'in_process')
+        self.gateway.assert_called_once()
+        self.assertEqual(self.gateway.call_args.args[0], 'https://api-gateway.smartcore.pro/check')
+        self.assertEqual(self.gateway.call_args.kwargs['auth'], (MERCHANT_KEY, MERCHANT_SECRET))
+        self.assertEqual(self.gateway.call_args.kwargs['json'], {'order_id': str(order.smartcore_order_id)})
+
+        self.assertContains(self.client.get(path), 'Оплачен')
+        self.assertEqual(self.client.post(path).headers['Location'], path + '#payment-status')
+        self.gateway.assert_called_once()
+
+    def test_refresh_keeps_pending_and_shows_a_transient_update(self):
+        order = self.start_online_payment()
+        path = reverse('shop:online_order_success', args=[order.pk])
+        checked = 'Статус проверен. Оплата пока не подтверждена.'
+        for status in (0, 1):
+            with self.subTest(status=status):
+                self.gateway.return_value.json.return_value = {
+                    'order_id': str(order.smartcore_order_id),
+                    'status': status,
+                }
+                response = self.client.post(path, follow=True)
+                self.assertEqual(response.redirect_chain, [(path + '#payment-status', 302)])
+                self.assertContains(response, checked)
+                self.assertContains(response, 'В процессе')
+                order.refresh_from_db()
+                self.assertEqual(order.payment_status, 'pending')
+                self.assertNotContains(self.client.get(path), checked)
+
+    def test_refresh_rejects_mismatched_results_and_handles_timeout(self):
+        order = self.start_online_payment()
+        path = reverse('shop:online_order_success', args=[order.pk])
+        error_message = 'Не удалось проверить статус. Попробуйте ещё раз.'
+        for changes in (
+            {'amount': ORDER_TOTAL_MINOR - 1},
+            {'order_id': '00000000-0000-0000-0000-000000000000'},
+            {'type': 'Refund'},
+            {'currency': 'EUR'},
+            {'err': 'transaction not found'},
+        ):
+            with self.subTest(changes=changes):
+                self.gateway.return_value.json.return_value = {
+                    'order_id': str(order.smartcore_order_id),
+                    'amount': ORDER_TOTAL_MINOR,
+                    'status': 2,
+                    **changes,
+                }
+                response = self.client.post(path, follow=True)
+                self.assertEqual(response.redirect_chain, [(path + '#payment-status', 302)])
+                self.assertContains(response, error_message)
+                order.refresh_from_db()
+                self.assertEqual(order.payment_status, 'pending')
+
+        self.gateway.side_effect = requests.Timeout
+        response = self.client.post(path, follow=True)
+        self.assertEqual(response.redirect_chain, [(path + '#payment-status', 302)])
+        self.assertContains(response, error_message)
+        order.refresh_from_db()
+        self.assertEqual(order.payment_status, 'pending')
+        self.assertNotContains(self.client.get(path), error_message)
+
+    def test_refresh_records_a_verified_failed_payment(self):
+        order = self.start_online_payment()
+        path = reverse('shop:online_order_success', args=[order.pk])
+        self.gateway.return_value.json.return_value = {
+            'order_id': str(order.smartcore_order_id),
+            'status': -1,
+            'amount': ORDER_TOTAL_MINOR,
+        }
+        response = self.client.post(path, follow=True)
+        self.assertEqual(response.redirect_chain, [(path + '#payment-status', 302)])
+        self.assertContains(response, 'Оплата не прошла')
+        self.assertNotContains(response, 'Обновить статус платежа')
+        order.refresh_from_db()
+        self.assertEqual(order.payment_status, 'failed')
+        self.assertEqual(order.status, 'in_process')
+
+    def test_refresh_rejects_missing_csrf_and_other_buyers(self):
+        order = self.start_online_payment()
+        path = reverse('shop:online_order_success', args=[order.pk])
+        self.gateway.reset_mock()
+        guarded_client = Client(enforce_csrf_checks=True)
+        guarded_client.force_login(self.buyer)
+        self.assertEqual(guarded_client.post(path).status_code, 403)
+        self.gateway.assert_not_called()
+
+        other = User.objects.create_user(username='other')
+        Profile.objects.create(user=other)
+        self.client.force_login(other)
+        self.assertEqual(self.client.post(path).status_code, 404)
+        self.gateway.assert_not_called()
+
+        page = guarded_client.get(path)
+        csrf = re.search(rb'name="csrfmiddlewaretoken" value="([^"]+)"', page.content)
+        self.assertIsNotNone(csrf)
+        self.gateway.return_value.json.return_value = {'order_id': str(order.smartcore_order_id), 'status': 1}
+        response = guarded_client.post(path, {'csrfmiddlewaretoken': csrf.group(1).decode()})
+        self.assertEqual(response.headers['Location'], path + '#payment-status')
+        self.gateway.assert_called_once()

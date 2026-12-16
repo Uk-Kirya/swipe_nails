@@ -7,6 +7,12 @@
     Заказ успешно оформлен — Swipe Nails
 {% endblock %}
 
+{% block extra_head %}
+    {% if online_order %}
+        <link rel="stylesheet" href="{% static 'css/order-success.css' %}">
+    {% endif %}
+{% endblock %}
+
 {% block content %}
     <main>
         <div class="container inner__header">
@@ -27,6 +33,67 @@
         <div class="container">
             <div class="row justify-content-center" data-aos="fade-in" data-aos-delay="600">
                 <div class="col-12">
+                    {% if online_order %}
+                        <section class="order-payment order-payment--{{ online_order.payment_status }}" id="payment-status" aria-labelledby="payment-status-title">
+                            <div class="order-payment__summary">
+                                <span class="order-payment__icon" aria-hidden="true">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                                        {% if online_order.payment_status == 'paid' %}
+                                            <path d="m5 12 4 4L19 6"/>
+                                        {% elif online_order.payment_status == 'failed' %}
+                                            <circle cx="12" cy="12" r="9"/>
+                                            <path d="M12 8v4m0 4h.01"/>
+                                        {% else %}
+                                            <circle cx="12" cy="12" r="9"/>
+                                            <path d="M12 7v5l3 2"/>
+                                        {% endif %}
+                                    </svg>
+                                </span>
+                                <div>
+                                    <h2 class="order-payment__label" id="payment-status-title">Статус платежа</h2>
+                                    <p class="order-payment__state">
+                                        {% if online_order.payment_status == 'pending' %}
+                                            В процессе
+                                        {% else %}
+                                            {{ online_order.get_payment_status_display }}
+                                        {% endif %}
+                                    </p>
+                                    {% if online_order.payment_status == 'pending' %}
+                                        <p class="order-payment__hint">
+                                            {% if online_order.smartcore_form_url %}
+                                                Если вы уже оплатили заказ, обновите статус.
+                                            {% else %}
+                                                Форма оплаты пока недоступна.
+                                            {% endif %}
+                                        </p>
+                                    {% endif %}
+                                    {% for message in messages %}
+                                        {% if online_order.payment_status == 'pending' and 'payment-check' in message.tags %}
+                                            <p class="order-payment__feedback" role="status">{{ message }}</p>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            {% if online_order.payment_status == 'pending' %}
+                                <div class="order-payment__actions">
+                                    <form method="post" action="{% url 'shop:online_order_success' online_order.pk %}">
+                                        {% csrf_token %}
+                                        <button class="order-payment__refresh" type="submit">
+                                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                                <path d="M20 5v5h-5m5 0A8 8 0 1 0 20 15"/>
+                                            </svg>
+                                            Обновить статус платежа
+                                        </button>
+                                    </form>
+                                    {% if online_order.smartcore_form_url %}
+                                        <a class="order-payment__link" href="{{ online_order.smartcore_form_url }}">Перейти к оплате</a>
+                                    {% elif request.session.cart %}
+                                        <a class="order-payment__link" href="{% url 'shop:make_order' %}">Вернуться к оформлению</a>
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                        </section>
+                    {% endif %}
                     <div class="order__details">
                         <div>
                             <span>№ Заказа</span>
@@ -63,20 +130,7 @@
                             </div>
                         </div>
                     </div>
-                    {% if online_order %}
-                        <p class="mt-3 text-center" role="status">{{ online_order.get_payment_status_display }}</p>
-                        {% if online_order.payment_status == 'pending' and not online_order.smartcore_form_url %}
-                            <p>Форма оплаты пока недоступна.</p>
-                        {% endif %}
-                    {% endif %}
                     <div class="order__details__next">
-                        {% if online_order.payment_status == 'pending' %}
-                            {% if online_order.smartcore_form_url %}
-                                <a href="{{ online_order.smartcore_form_url }}" class="button">Обновить статус платежа</a>
-                            {% elif request.session.cart %}
-                                <a href="{% url 'shop:make_order' %}" class="button">Вернуться к оформлению</a>
-                            {% endif %}
-                        {% endif %}
                         <a href="{% url 'content:page' 'catalog' %}" class="button">Продолжить покупки</a>
                         <a href="{% url 'content:home' %}" class="button">На главную страницу</a>
                     </div>
